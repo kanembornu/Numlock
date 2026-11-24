@@ -299,8 +299,8 @@
       .ui-empty-state { font-size: var(--text-body-size); font-weight: var(--font-weight-normal); line-height: var(--text-body-line); color: var(--text-muted); }
       .hf-analytics-card-header { display: flex; min-height: 40px; align-items: center; justify-content: space-between; gap: var(--space-5); }
       .hf-analytics-title-group { display: inline-flex; min-width: 0; align-items: center; gap: var(--space-5); }
-      .hf-analytics-title-icon { display: inline-flex; width: 44px; height: 44px; flex: 0 0 44px; align-items: center; justify-content: center; border-radius: 10px; background: var(--brand-soft); color: var(--brand); font-size: var(--icon-glyph-size); }
-      .hf-analytics-title-icon-products { background: var(--warning-soft); color: var(--warning); }
+      .hf-analytics-title-icon { display: inline-flex; width: 44px; height: 44px; flex: 0 0 44px; align-items: center; justify-content: center; border-radius: 10px; background: var(--bg-icon-card); color: var(--fg-icon); font-size: var(--icon-glyph-size); }
+      .hf-analytics-title-icon-products { background: var(--bg-icon-warning); color: var(--fg-icon-warning); }
       #topProductWrapper { margin-top: var(--card-header-content-gap); }
       .ui-custom-select { position: relative; width: 148px; min-width: 148px; font-family: var(--font-sans); }
       .ui-custom-select-trigger { display: flex; width: 100%; height: 30px; align-items: center; justify-content: space-between; gap: var(--space-4); border: 1px solid var(--card-border); border-radius: 9px; padding: 0 12px 0 14px; background: var(--surface-1); color: var(--text-primary); text-align: left; }
@@ -332,15 +332,16 @@
       .hf-executive-plane { background: var(--surface-1); border-bottom: 1px solid var(--divider); }
       .hf-summary-action-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 4px; }
       .hf-summary-card-header { display: flex; align-items: center; gap: 10px; }
-      .hf-summary-title-icon { display: inline-flex; width: 34px; height: 34px; flex: 0 0 34px; align-items: center; justify-content: center; border-radius: 8px; background: var(--brand-soft); color: var(--brand); font-size: var(--icon-glyph-size); }
-      .hf-summary-title-icon-purple { background: color-mix(in srgb, var(--chart-series-6) 12%, transparent); color: var(--chart-series-6); }
+      .hf-summary-title-icon { display: inline-flex; width: 34px; height: 34px; flex: 0 0 34px; align-items: center; justify-content: center; border-radius: 8px; background: var(--bg-icon-card); color: var(--fg-icon); font-size: var(--icon-glyph-size); }
+      .hf-summary-title-icon-products { background: var(--bg-icon-warning); color: var(--fg-icon-warning); }
+      .hf-summary-title-icon-purple { background: var(--bg-icon-info); color: var(--fg-icon-info); }
       .hf-summary-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 10px; }
       .hf-summary-metrics > * { min-width: 0; padding: 4px 12px; }
       .hf-summary-metrics > * + * { border-left: 1px solid var(--divider); }
       .hf-quick-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
       .hf-quick-actions button { display: grid; width: 100%; min-width: 0; min-height: 44px; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 10px; border-color: var(--card-border); background: var(--surface-1); transition: background-color 150ms ease, border-color 150ms ease; }
       .hf-quick-actions button:hover { border-color: var(--border-strong); background: var(--hover); }
-      .hf-quick-actions button > i:first-child { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; border-radius: 8px; background: var(--brand-soft); color: var(--brand); font-size: var(--icon-glyph-size); }
+      .hf-quick-actions button > i:first-child { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; border-radius: 8px; background: var(--bg-icon-card); color: var(--fg-icon); font-size: var(--icon-glyph-size); }
       .hf-action-copy { min-width: 0; }
       .hf-action-copy strong,
       .hf-action-copy span { display: block; }
@@ -353,15 +354,16 @@
       .hf-priority-action { border-left: 1px solid var(--divider); }
       .hf-kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 18px; background: transparent; }
       .hf-kpi-card { min-height: 130px; padding: 17px 18px; border: 1px solid var(--card-border); border-radius: 12px; background: var(--card-bg); box-shadow: var(--card-shadow); }
-      .hf-kpi-icon { display: inline-flex; width: 38px; height: 38px; flex: 0 0 38px; align-items: center; justify-content: center; border-radius: 10px; background: var(--brand-soft); color: var(--brand); font-size: var(--icon-glyph-size); }
+      .hf-kpi-icon { display: inline-flex; width: 38px; height: 38px; flex: 0 0 38px; align-items: center; justify-content: center; border-radius: 10px; background: var(--bg-icon-card); color: var(--fg-icon); font-size: var(--icon-glyph-size); }
       .hf-kpi-comparison { display: flex; flex-wrap: wrap; margin-top: 8px; align-items: baseline; justify-content: space-between; gap: 4px 8px; font-size: var(--type-chart-label-size); line-height: var(--type-chart-label-line); }
       .hf-kpi-comparison > span:first-child { color: var(--text-muted); }
       .hf-kpi-comparison > strong { font-weight: var(--font-weight-bold); }
       #dashboardPanelOverview .hf-kpi-card .hf-section-label { font-size: var(--text-label-size); line-height: var(--text-label-line); }
-      .hf-kpi-card:nth-child(2) .hf-kpi-icon,
-      .hf-kpi-card:nth-child(3) .hf-kpi-icon { background: var(--success-soft); color: var(--success); }
-      .hf-kpi-card:nth-child(4) .hf-kpi-icon { background: var(--warning-soft); color: var(--warning); }
-      .hf-kpi-card:nth-child(5) .hf-kpi-icon { background: color-mix(in srgb, var(--chart-series-6) 12%, transparent); color: var(--chart-series-6); }
+      .hf-kpi-card:nth-child(2) .hf-kpi-icon { background: var(--bg-icon-success); color: var(--fg-icon-success); }
+      .hf-kpi-card:nth-child(3) .hf-kpi-icon { background: var(--bg-icon-success); color: var(--fg-icon-success); }
+      .hf-kpi-card:nth-child(4) .hf-kpi-icon { background: var(--bg-icon-warning-2); color: var(--fg-icon-warning-2); }
+      .hf-kpi-card:nth-child(5) .hf-kpi-icon { background: var(--bg-icon-info); color: var(--fg-icon-info); }
+      .hf-kpi-card:nth-child(n+6) .hf-kpi-icon { background: var(--bg-icon-neutral); color: var(--fg-icon-neutral); }
       .hf-overview-evidence { display: grid; min-width: 0; grid-template-columns: minmax(320px, 2.5fr) minmax(360px, 1.5fr); gap: 18px; }
       .hf-overview-context { display: grid; min-width: 0; align-content: start; gap: 16px; }
       #periodComparisonSection,
@@ -688,10 +690,10 @@
         #dashboardPanelPerformance #performanceSignalGrid .performance-signal-card { box-sizing: border-box; display: grid; min-width: 0; min-height: 0; height: auto; grid-template-columns: 40px minmax(0, 1fr); column-gap: 10px; align-items: start; padding: 12px 12px 4px; border: 1px solid var(--card-border); border-radius: 12px; background: var(--surface-1); box-shadow: 0 1px 3px rgba(28, 43, 90, .06); overflow: hidden; }
         #dashboardPanelPerformance .performance-signal-icon { display: inline-flex; width: 40px; height: 40px; flex: 0 0 40px; align-items: center; justify-content: center; border-radius: 10px; }
         #dashboardPanelPerformance .performance-signal-icon i { font-size: var(--icon-glyph-size); line-height: 1; }
-        #dashboardPanelPerformance .performance-signal-icon--forecast { color: var(--palette-navy); background: var(--palette-navy-soft); }
-        #dashboardPanelPerformance .performance-signal-icon--dependency { color: var(--palette-navy-mid); background: var(--palette-navy-soft); }
-        #dashboardPanelPerformance .performance-signal-icon--concentration { color: var(--palette-accent-strong); background: var(--palette-accent-soft); }
-        #dashboardPanelPerformance .performance-signal-icon--margin { color: var(--palette-navy); background: var(--palette-navy-soft); }
+        #dashboardPanelPerformance .performance-signal-icon--forecast { color: var(--indicator-default); background: var(--color-success-bg); }
+        #dashboardPanelPerformance .performance-signal-icon--dependency { color: var(--indicator-neutral); background: var(--color-info-bg); }
+        #dashboardPanelPerformance .performance-signal-icon--concentration { color: var(--color-info); background: var(--color-warning-bg); }
+        #dashboardPanelPerformance .performance-signal-icon--margin { color: var(--indicator-default); background: var(--color-info-bg); }
         #dashboardPanelPerformance .performance-signal-content { display: flex; width: 100%; min-width: 0; min-height: 0; height: 100%; flex-direction: column; align-self: stretch; }
         #dashboardPanelPerformance .performance-signal-top,
         #dashboardPanelPerformance .performance-signal-bottom { display: contents; }
@@ -2306,7 +2308,7 @@
           --surface-3: var(--print-canvas);
           --border-subtle: var(--print-border);
           --border-strong: var(--print-border);
-          --divider: var(--print-border);
+          --divider: #E8E5DF;
           --text-primary: var(--print-text);
           --text-secondary: var(--print-text);
           --text-muted: var(--print-text);
@@ -2969,6 +2971,45 @@
         --skeleton-middle: #F7F1E7;
         --tooltip-bg: var(--color-chart-tooltip-bg);
         --tooltip-text: var(--color-chart-tooltip-text);
+
+        /* Semantic icon color system — global consistency */
+        --bg-icon-card: #EEF1F6;
+        --fg-icon: #1B2B50;
+        --bg-icon-warning: #FFF0E3;
+        --fg-icon-warning: #C2410C;
+        --bg-icon-success: #D1FAE5;
+        --fg-icon-success: #065F46;
+        --bg-icon-danger: #FEE2E2;
+        --fg-icon-danger: #991B1B;
+        --bg-icon-warning-2: #FEF3C7;
+        --fg-icon-warning-2: #92400E;
+        --bg-icon-info: #DBEAFE;
+        --fg-icon-info: #1E40AF;
+        --bg-icon-neutral: #F1F5F9;
+        --fg-icon-neutral: #475569;
+        /* Status semantic tokens */
+        --success: #065F46;
+        --success-soft: #D1FAE5;
+        --critical: #991B1B;
+        --critical-soft: #FEE2E2;
+        --warning: #92400E;
+        --warning-soft: #FEF3C7;
+        --info: #1E40AF;
+        --info-soft: #DBEAFE;
+        /* Card and divider tokens */
+        --card-bg: #FFFFFF;
+        --card-border: #E2DCD2;
+        --card-shadow: 0 1px 3px rgba(28, 43, 90, .06);
+        --divider: #E8E5DF;
+        /* Indicator and node color system */
+        --indicator-default: #1B2B50;
+        --indicator-selected: #F97316;
+        --indicator-positive: #059669;
+        --indicator-negative: #DC2626;
+        --indicator-pending: #B45309;
+        --indicator-processing: #2563EB;
+        --indicator-inactive: #CBD5E1;
+        --indicator-neutral: #64748B;
         /* Warm Executive Palette — centralized semantic tokens */
         --color-brand-primary: #1B2B50;
         --color-brand-accent: #F97316;
@@ -3014,17 +3055,18 @@
         --print-tooltip-bg: var(--palette-navy);
         --print-tooltip-text: var(--palette-cream);
         --chart-series-1: var(--color-chart-primary);
-        --chart-series-2: #3F4F7D;
-        --chart-series-3: #6B7AA5;
-        --chart-series-4: #9AA6C4;
+        --chart-series-1: var(--color-chart-primary);
+        --chart-series-2: var(--color-chart-axis);
+        --chart-series-3: var(--color-chart-accent);
+        --chart-series-4: var(--color-brand-accent-text);
         --chart-series-5: var(--color-chart-accent);
-        --chart-series-6: #FF9E52;
-        --chart-series-7: var(--color-brand-accent-text);
+        --chart-series-6: var(--color-info);
+        --chart-series-7: var(--color-success);
         --chart-series-8: var(--color-danger);
-        --print-chart-series-1: #1C2B5A;
-        --print-chart-series-2: #3F4F7D;
-        --print-chart-series-3: #6B7AA5;
-        --print-chart-series-4: #9AA6C4;
+        --print-chart-series-1: var(--color-chart-primary);
+        --print-chart-series-2: var(--color-chart-axis);
+        --print-chart-series-3: var(--color-chart-accent);
+        --print-chart-series-4: var(--color-brand-accent-text);
         --chart-grid: var(--color-chart-grid);
         --chart-axis: var(--color-chart-axis);
         --chart-point-ring: var(--color-bg-surface);
@@ -4645,7 +4687,7 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-4" role="region" aria-label="Product Profitability KPIs">
           <article class="hf-kpi-card px-4 py-3 text-left" aria-labelledby="ppKpiRevenueLabel">
             <span class="flex items-center gap-2">
-              <span class="hf-kpi-icon" style="background:var(--brand-soft);color:var(--brand)">
+              <span class="hf-kpi-icon" style="background:var(--bg-icon-card);color:var(--fg-icon)">
                 <i class="fas fa-money-bill-wave" aria-hidden="true"></i>
               </span>
               <span id="ppKpiRevenueLabel" class="hf-section-label">Revenue</span>
@@ -4664,12 +4706,12 @@
             <span id="productsPpKpiCogsDelta" class="hf-kpi-comparison"><span>vs prior</span><strong>—</strong></span>
           </article>
           <article class="hf-kpi-card px-4 py-3 text-left" aria-labelledby="ppKpiGrossProfitLabel">
-            <span class="flex items-center gap-2"><span class="hf-kpi-icon" style="background:var(--profit-soft);color:var(--profit)"><i class="fas fa-hand-holding-usd" aria-hidden="true"></i></span><span id="ppKpiGrossProfitLabel" class="hf-section-label">Gross Profit</span></span>
+            <span class="flex items-center gap-2"><span class="hf-kpi-icon" style="background:var(--bg-icon-success);color:var(--fg-icon-success)"><i class="fas fa-hand-holding-usd" aria-hidden="true"></i></span><span id="ppKpiGrossProfitLabel" class="hf-section-label">Gross Profit</span></span>
             <strong id="productsPpKpiGrossProfitValue" class="overview-kpi-value mt-2 block font-bold tracking-tight ui-theme-primary">—</strong>
             <span id="productsPpKpiGrossProfitDelta" class="hf-kpi-comparison"><span>vs prior</span><strong>—</strong></span>
           </article>
           <article class="hf-kpi-card px-4 py-3 text-left" aria-labelledby="ppKpiGrossMarginLabel">
-            <span class="flex items-center gap-2"><span class="hf-kpi-icon" style="background:var(--margin-soft);color:var(--margin)"><i class="fas fa-percent" aria-hidden="true"></i></span><span id="ppKpiGrossMarginLabel" class="hf-section-label">Gross Margin</span></span>
+            <span class="flex items-center gap-2"><span class="hf-kpi-icon" style="background:var(--bg-icon-warning-2);color:var(--fg-icon-warning-2)"><i class="fas fa-percent" aria-hidden="true"></i></span><span id="ppKpiGrossMarginLabel" class="hf-section-label">Gross Margin</span></span>
             <strong id="productsPpKpiGrossMarginValue" class="overview-kpi-value mt-2 block font-bold tracking-tight ui-theme-primary">—</strong>
             <span id="productsPpKpiGrossMarginDelta" class="hf-kpi-comparison"><span>vs prior</span><strong>—</strong></span>
           </article>
@@ -4679,7 +4721,7 @@
             <span id="productsPpKpiUnitsDelta" class="hf-kpi-comparison"><span>vs prior</span><strong>—</strong></span>
           </article>
           <article class="hf-kpi-card px-4 py-3 text-left" aria-labelledby="ppKpiProductsLabel">
-            <span class="flex items-center gap-2"><span class="hf-kpi-icon" style="background:var(--brand-soft);color:var(--brand)"><i class="fas fa-tags" aria-hidden="true"></i></span><span id="ppKpiProductsLabel" class="hf-section-label">Products</span></span>
+            <span class="flex items-center gap-2"><span class="hf-kpi-icon" style="background:var(--bg-icon-card);color:var(--fg-icon)"><i class="fas fa-tags" aria-hidden="true"></i></span><span id="ppKpiProductsLabel" class="hf-section-label">Products</span></span>
             <strong id="productsPpKpiProductsValue" class="overview-kpi-value mt-2 block font-bold tracking-tight ui-theme-primary">—</strong>
             <span id="productsPpKpiProductsDelta" class="hf-kpi-comparison"><span>Variants</span><strong>—</strong></span>
           </article>
