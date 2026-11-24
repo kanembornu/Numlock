@@ -125,20 +125,20 @@
       .hf-period-secondary { display: flex; align-items: center; gap: 10px; }
       #utilityMetadata { gap: 20px; font-size: var(--text-caption-size); }
       #contentViewport { position: relative; min-height: 0; background: var(--canvas); }
-      #dashboardTabList { height: auto; min-height: 44px; gap: 10px; padding: 2px 8px 0; border: 1px solid var(--card-border); border-radius: 10px; background: var(--surface-1); box-shadow: var(--card-shadow); overflow-x: hidden; overflow-y: hidden; }
-      #dashboardTabList [role="tab"] { height: 41px; border: 0; border-bottom: 3px solid transparent; border-radius: 7px 7px 0 0; padding: 0 22px; font-size: var(--text-body-size); font-weight: var(--font-weight-bold); }
+      #dashboardTabList { height: auto; min-height: 44px; gap: 10px; padding: 0; border: 1px solid var(--card-border); border-radius: 10px; background: var(--surface-1); box-shadow: var(--card-shadow); overflow-x: hidden; overflow-y: hidden; }
+      #dashboardTabList [role="tab"] { height: 41px; border: 0; border-bottom: 3px solid transparent; border-radius: 7px 7px 0 0; padding: 0 22px; font-size: 16px !important; font-weight: var(--font-weight-bold); }
       #dashboardTabList [aria-selected="true"] { border-bottom-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
-      #transactionsTabList { width: max-content; height: 44px; min-height: 44px; gap: 10px; border: 1px solid var(--card-border); border-radius: 10px; padding: 2px 8px 0; background: var(--surface-1); box-shadow: var(--card-shadow); }
+      #transactionsTabList { width: max-content; height: 44px; min-height: 44px; gap: 10px; border: 1px solid var(--card-border); border-radius: 10px; padding: 0; background: var(--surface-1); box-shadow: var(--card-shadow); }
       #transactionsControls { display: flex; min-width: 0; height: 44px; align-items: center; justify-content: space-between; gap: 16px; }
       #transactionsControls #transactionsTabList { min-width: 0; flex: 0 1 auto; align-self: center; }
-      #transactionsControls #transactionsTabList [role="tab"] { height: 41px; border: 0; border-bottom: 3px solid transparent; border-radius: 7px 7px 0 0; padding: 0 22px; color: var(--text-secondary); font-size: var(--text-body-size); font-weight: var(--font-weight-bold); line-height: var(--text-body-line); }
+      #transactionsControls #transactionsTabList [role="tab"] { height: 41px; border: 0; border-bottom: 3px solid transparent; border-radius: 7px 7px 0 0; padding: 0 22px; color: var(--text-secondary); font-size: 16px !important; font-weight: var(--font-weight-bold); line-height: var(--text-body-line); }
       #transactionsControls #transactionsTabList [role="tab"].is-active { border-bottom-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
       #transactionsTabList [role="tab"]:focus, #transactionsTabList [role="tab"]:focus-visible, #newTransactionButton:focus, #newTransactionButton:focus-visible, .transactions-row-action:focus, .transactions-row-action:focus-visible { outline: none !important; box-shadow: none !important; }
 #transactionsControls #transactionsEntryActionRow { flex: 0 0 auto; align-self: center; }
   .dashboard-tab-panel { min-width: 0; }
       .transactions-tab-panel { min-width: 0; }
       #productsTabList { height: auto; min-height: 44px; gap: 10px; padding: 2px 8px 0; border: 1px solid var(--card-border); border-radius: 10px; background: var(--surface-1); box-shadow: var(--card-shadow); overflow-x: auto; overflow-y: hidden; display: flex; }
-      #productsTabList [role="tab"] { height: 41px; border: 0; border-bottom: 3px solid transparent; border-radius: 7px 7px 0 0; padding: 0 22px; font-size: var(--text-body-size); font-weight: var(--font-weight-bold); color: var(--text-secondary); white-space: nowrap; flex-shrink: 0; }
+      #productsTabList [role="tab"] { height: 41px; border: 0; border-bottom: 3px solid transparent; border-radius: 7px 7px 0 0; padding: 0 22px; font-size: 16px !important; font-weight: var(--font-weight-bold); color: var(--text-secondary); white-space: nowrap; flex-shrink: 0; }
       #productsTabList [aria-selected="true"] { border-bottom-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
       .products-tab-list { height: auto; min-height: 44px; gap: 10px; padding: 2px 8px 0; border: 1px solid var(--card-border); border-radius: 10px; background: var(--surface-1); box-shadow: var(--card-shadow); overflow-x: auto; overflow-y: hidden; display: flex; }
       .products-tab-list [role="tab"] { height: 41px; border: 0; border-bottom: 3px solid transparent; border-radius: 7px 7px 0 0; padding: 0 22px; font-size: var(--text-body-size); font-weight: var(--font-weight-bold); color: var(--text-secondary); white-space: nowrap; flex-shrink: 0; }
@@ -359,11 +359,6 @@
       .hf-kpi-comparison > span:first-child { color: var(--text-muted); }
       .hf-kpi-comparison > strong { font-weight: var(--font-weight-bold); }
       #dashboardPanelOverview .hf-kpi-card .hf-section-label { font-size: var(--text-label-size); line-height: var(--text-label-line); }
-      .hf-kpi-card:nth-child(2) .hf-kpi-icon { background: var(--bg-icon-success); color: var(--fg-icon-success); }
-      .hf-kpi-card:nth-child(3) .hf-kpi-icon { background: var(--bg-icon-success); color: var(--fg-icon-success); }
-      .hf-kpi-card:nth-child(4) .hf-kpi-icon { background: var(--bg-icon-warning-2); color: var(--fg-icon-warning-2); }
-      .hf-kpi-card:nth-child(5) .hf-kpi-icon { background: var(--bg-icon-info); color: var(--fg-icon-info); }
-      .hf-kpi-card:nth-child(n+6) .hf-kpi-icon { background: var(--bg-icon-neutral); color: var(--fg-icon-neutral); }
       .hf-overview-evidence { display: grid; min-width: 0; grid-template-columns: minmax(320px, 2.5fr) minmax(360px, 1.5fr); gap: 18px; }
       .hf-overview-context { display: grid; min-width: 0; align-content: start; gap: 16px; }
       #periodComparisonSection,
@@ -1951,7 +1946,7 @@
         #dashboardPanelInsights .insights-header .insights-plans-header-icon { background: var(--brand); color: white; }
         #dashboardPanelInsights .plans-header { border-color: color-mix(in srgb, var(--success) 32%, var(--border-subtle)); background: color-mix(in srgb, var(--success) 14%, var(--surface-1)); }
         #dashboardPanelInsights .plans-header .insights-plans-header-icon { background: var(--success); color: white; }
-        #dashboardPanelInsights .insights-plans-header h2 { margin: 0; font-size: var(--text-label-size) !important; font-weight: var(--font-weight-bold) !important; line-height: var(--text-label-line) !important; }
+        #dashboardPanelInsights .insights-plans-header h2 { margin: 0; font-size: 16px !important; font-weight: var(--font-weight-bold) !important; line-height: var(--text-label-line) !important; }
         #dashboardPanelInsights .insights-header h2 { color: var(--brand); }
         #dashboardPanelInsights .plans-header h2 { color: var(--success); }
         #dashboardPanelInsights .insights-plans-header p { margin-top: 1px; color: var(--text-secondary); font-size: var(--text-caption-size); line-height: var(--text-caption-line); }
@@ -2518,9 +2513,9 @@
       :where(button, input, select, textarea, .ui-form-text, .ui-action-label, .ui-badge-label) { letter-spacing: -0.005em; }
       :where(.ui-page-subtitle, .ui-body-text, .ui-meta-text, .ui-empty-state, .hf-section-label) { letter-spacing: 0; }
       #utilityPageTitle, #transactionsHeading { font-size: var(--text-display-size) !important; font-weight: var(--font-weight-bold) !important; line-height: var(--text-display-line) !important; letter-spacing: -0.035em !important; }
-      #utilityPageContext, #transactionsDescription { font-size: var(--text-label-size) !important; font-weight: var(--font-weight-normal) !important; line-height: var(--text-label-line) !important; letter-spacing: 0 !important; }
+      #utilityPageContext, #transactionsDescription { font-size: 16px !important; font-weight: var(--font-weight-normal) !important; line-height: var(--text-label-line) !important; letter-spacing: 0 !important; }
       #dashboardSidebar .ui-sidebar-item { font-size: var(--text-body-size) !important; font-weight: var(--font-weight-medium) !important; line-height: var(--text-body-line) !important; }
-      #dashboardSidebar .ui-future-module { font-size: var(--text-label-size) !important; font-weight: var(--font-weight-normal) !important; line-height: var(--text-label-line) !important; }
+      #dashboardSidebar .ui-future-module { font-size: 16px !important; font-weight: var(--font-weight-normal) !important; line-height: var(--text-label-line) !important; }
       #dashboardTabList [role="tab"] { display: flex !important; height: 45px !important; align-items: center !important; justify-content: center !important; border-color: transparent !important; border-radius: 8px 8px 0 0 !important; outline: none !important; padding: 0 12px !important; box-shadow: none !important; font-size: var(--text-body-size) !important; font-weight: var(--font-weight-semibold) !important; line-height: var(--text-body-line) !important; white-space: nowrap !important; transition: background-color 120ms ease, color 120ms ease !important; }
       #dashboardTabList { display: inline-flex !important; width: max-content !important; max-width: 100% !important; margin-left: 0 !important; grid-template-columns: none !important; gap: 0 !important; padding: 0 !important; }
       #dashboardTabList [role="tab"], #dashboardTabInsights { width: auto !important; min-width: 0 !important; flex: 0 0 auto !important; padding-right: 18px !important; padding-left: 18px !important; }
@@ -2554,11 +2549,11 @@
       }
       #dashboardPanelOverview .hf-kpi-card .overview-kpi-value { font-size: var(--text-kpi-size) !important; font-weight: var(--font-weight-bold) !important; line-height: var(--text-kpi-line) !important; letter-spacing: -0.03em !important; white-space: normal !important; overflow: visible !important; text-overflow: unset !important; text-wrap: nowrap !important; }
       .hf-top-products-table thead th, #transactionsTableScroll th { font-size: var(--text-caption-size) !important; font-weight: var(--font-weight-semibold) !important; line-height: var(--text-caption-line) !important; letter-spacing: 0 !important; text-transform: none !important; }
-      .hf-top-products-table tbody th, .hf-top-products-table tbody td, #transactionsTableScroll td { font-size: var(--text-label-size) !important; font-weight: var(--font-weight-normal) !important; line-height: var(--text-label-line) !important; }
-      #transactionsTableScroll th { font-size: var(--text-label-size) !important; font-weight: var(--font-weight-bold) !important; line-height: var(--text-label-line) !important; }
+      .hf-top-products-table tbody th, .hf-top-products-table tbody td, #transactionsTableScroll td { font-size: 16px !important; font-weight: var(--font-weight-normal) !important; line-height: var(--text-label-line) !important; }
+      #transactionsTableScroll th { font-size: 16px !important; font-weight: var(--font-weight-bold) !important; line-height: var(--text-label-line) !important; }
       #transactionsTableScroll td { font-size: var(--text-body-size) !important; font-weight: var(--font-weight-normal) !important; line-height: var(--text-body-line) !important; }
       .hf-top-products-table tbody th { font-weight: var(--font-weight-semibold) !important; }
-      .ui-custom-select-trigger, .ui-custom-select-option { font-family: var(--font-sans) !important; font-size: var(--text-label-size) !important; font-weight: var(--font-weight-medium) !important; line-height: var(--text-label-line) !important; }
+      .ui-custom-select-trigger, .ui-custom-select-option { font-family: var(--font-sans) !important; font-size: 16px !important; font-weight: var(--font-weight-medium) !important; line-height: var(--text-label-line) !important; }
       .ui-custom-select-option { display: flex !important; height: 40px !important; min-height: 40px !important; align-items: center !important; padding: 0 12px !important; }
       .ui-custom-select-check { display: inline-flex !important; width: 18px !important; height: 18px !important; flex-basis: 18px !important; align-items: center !important; justify-content: center !important; align-self: center !important; transform: none !important; line-height: 18px !important; }
       .ui-custom-select-option:hover, .ui-custom-select-option[data-active="true"] { background: var(--hover) !important; color: var(--text-primary) !important; }
@@ -2680,7 +2675,7 @@
         #dashboardSidebar #sidebarCollapseButton { grid-row: 2 !important; height: var(--sidebar-control-height) !important; min-height: var(--sidebar-control-height) !important; max-height: var(--sidebar-control-height) !important; }
         #dashboardSidebar .ui-sidebar-item, #dashboardSidebar .ui-future-module { height: var(--sidebar-control-height) !important; min-height: var(--sidebar-control-height) !important; max-height: var(--sidebar-control-height) !important; border-radius: var(--sidebar-control-radius) !important; padding-top: 0 !important; padding-bottom: 0 !important; }
         #dashboardSidebar #financialModulesDisclosureButton, #dashboardSidebar #financialModulesGroup > * { height: var(--sidebar-control-height) !important; min-height: var(--sidebar-control-height) !important; max-height: var(--sidebar-control-height) !important; }
-        #dashboardSidebar .sidebar-brand p { margin: 0 !important; font-family: var(--font-sans) !important; font-size: var(--text-label-size) !important; font-weight: var(--font-weight-normal) !important; line-height: var(--text-label-line) !important; color: var(--text-muted) !important; }
+        #dashboardSidebar .sidebar-brand p { margin: 0 !important; font-family: var(--font-sans) !important; font-size: 16px !important; font-weight: var(--font-weight-normal) !important; line-height: var(--text-label-line) !important; color: var(--text-muted) !important; }
         #appShell[data-sidebar-collapsed="true"] #dashboardSidebar > nav + div { width: var(--sidebar-width-collapsed) !important; max-width: var(--sidebar-width-collapsed) !important; grid-template-columns: var(--sidebar-width-collapsed) !important; justify-items: center !important; box-sizing: border-box !important; padding-right: 0 !important; padding-left: 0 !important; }
         #appShell[data-sidebar-collapsed="true"] #dashboardSidebar > nav + div > .space-y-1 { width: var(--sidebar-width-collapsed) !important; max-width: var(--sidebar-width-collapsed) !important; justify-self: center !important; box-sizing: border-box !important; padding-right: 0 !important; padding-left: 0 !important; }
         #appShell[data-sidebar-collapsed="true"] #dashboardSidebar .ui-sidebar-item,
@@ -2864,8 +2859,8 @@
         #transactionsControls #transactionsEntryActionRow { width: 100%; justify-content: flex-end; }
       }
       @media (max-width: 399px) {
-        #transactionsControls #transactionsTabList { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 !important; padding: 2px 8px 0 !important; }
-        #transactionsControls #transactionsTabList [role="tab"] { min-width: 0 !important; padding: 0 4px !important; font-size: var(--text-label-size) !important; }
+        #transactionsControls #transactionsTabList { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 !important; padding: 0 !important; }
+        #transactionsControls #transactionsTabList [role="tab"] { min-width: 0 !important; padding: 0 10px !important; font-size: 16px !important; }
       }
 
       /* Typography standard: one family, one weight set, one size scale. */
@@ -3275,7 +3270,7 @@
         class="flex items-center gap-2 overflow-x-auto border-b border-slate-200"
         role="tablist"
         aria-label="Dashboard sections">
-        <button id="dashboardTabOverview" type="button" role="tab" aria-selected="true" aria-controls="dashboardPanelOverview" tabindex="0" data-dashboard-tab="overview" class="h-10 shrink-0 border-b-2 border-indigo-600 px-3 text-sm font-semibold text-indigo-700">Overview</button>
+        <button id="dashboardTabOverview" type="button" role="tab" aria-selected="true" aria-controls="dashboardPanelOverview" tabindex="0" data-dashboard-tab="overview" class="h-10 shrink-0 border-b-2 border-indigo-600 px-3 text-base font-semibold text-indigo-700">Overview</button>
         <button id="dashboardTabPerformance" type="button" role="tab" aria-selected="false" aria-controls="dashboardPanelPerformance" tabindex="-1" data-dashboard-tab="performance" class="h-10 shrink-0 border-b-2 border-transparent px-3 text-sm font-semibold ui-theme-secondary">Performance</button>
         <button id="dashboardTabInsights" type="button" role="tab" aria-selected="false" aria-controls="dashboardPanelInsights" tabindex="-1" data-dashboard-tab="insights" class="h-10 shrink-0 border-b-2 border-transparent px-3 text-sm font-semibold ui-theme-secondary">Insights &amp; Plans</button>
       </div>
@@ -3974,7 +3969,7 @@
 
       <div id="transactionsControls">
         <div id="transactionsTabList" class="flex min-w-0 gap-3 overflow-x-auto border-b px-3" role="tablist" aria-label="Transaction views">
-          <button id="transactionsTabRecent" type="button" role="tab" aria-selected="true" aria-controls="transactionsPanelRecent" data-transactions-tab="recent" class="is-active shrink-0">Recent</button>
+          <button id="transactionsTabRecent" type="button" role="tab" aria-selected="true" aria-controls="transactionsPanelRecent" data-transactions-tab="recent" class="is-active shrink-0 text-base">Recent</button>
           <button id="transactionsTabSales" type="button" role="tab" aria-selected="false" aria-controls="transactionsPanelSales" data-transactions-tab="sales" class="shrink-0">Sales</button>
           <button id="transactionsTabExpenses" type="button" role="tab" aria-selected="false" aria-controls="transactionsPanelExpenses" data-transactions-tab="expenses" class="shrink-0">Expenses</button>
           <button id="transactionsTabPurchases" type="button" role="tab" aria-selected="false" aria-controls="transactionsPanelPurchases" data-transactions-tab="purchases" class="shrink-0">Purchase</button>
