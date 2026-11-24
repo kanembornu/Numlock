@@ -79,6 +79,17 @@ REPORT
 - Never claim runtime, deployment, or browser PASS unless that validation actually ran successfully.
 - If required validation cannot run, report it as blocked or unverified rather than guessing.
 
+## DESIGN-SYSTEM Enforcement
+
+- `DESIGN-SYSTEM.md` is the mandatory visual reference for all UI changes.
+- Centralized design tokens (`--token-name` in `:root`) are the single source of truth.
+- No arbitrary `#RRGGBB` hardcoded colors in component CSS — all colors must reference tokens.
+- No duplicate or conflicting palettes; the Warm Executive Palette is the authoritative palette.
+- No unauthorized visual redesign: any visual change must update `DESIGN-SYSTEM.md` first.
+- No deployment or `clasp push` without documented `DESIGN-SYSTEM.md` changes and visual regression clearance.
+- Visual acceptance tests (`tests/visual-warm-executive-palette.test.js`, `tests/visual-acceptance-closure.test.js`, `tests/browser/specs/final-verification.spec.js`) must pass at all breakpoints (320/375/390/768/1024/1440) before release.
+- Accessibility contrast >= 4.5:1 for normal UI components; >= 3:1 for large text; enforced per DESIGN-SYSTEM.md Section 7.
+
 ## Git Safety
 
 - Git recommendations must list every file explicitly.
