@@ -693,7 +693,7 @@
       entry.submitRegion.hidden = false;
       entry.success.hidden = true;
       entry.success.querySelector("h3").innerText = "Transaction saved";
-      entry.success.querySelector(".transaction-entry-success-actions").innerHTML = '<button type="button" class="transaction-entry-primary" onclick="resetTransactionEntryForAnother()">Add Another</button><button type="button" class="transaction-entry-secondary" onclick="closeTransactionEntry()">Close</button>';
+      entry.success.querySelector(".transaction-entry-success-actions").innerHTML = '<button type="button" class="btn-primary transaction-entry-primary" onclick="resetTransactionEntryForAnother()">Add Another</button><button type="button" class="btn-secondary transaction-entry-secondary" onclick="closeTransactionEntry()">Close</button>';
       entry.title.innerText = "New Transaction";
       entry.description.innerText = "Choose a transaction type to begin.";
       entry.typeFieldset.hidden = false;
