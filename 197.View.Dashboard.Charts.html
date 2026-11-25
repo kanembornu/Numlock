@@ -62,7 +62,11 @@
           readToken("chart-series-1"),
           readToken("chart-series-2"),
           readToken("chart-series-3"),
-          readToken("chart-series-4")
+          readToken("chart-series-4"),
+          readToken("chart-series-5"),
+          readToken("chart-series-6"),
+          readToken("chart-series-7"),
+          readToken("chart-series-8")
         ],
         grid: readToken("chart-grid"),
         axis: readToken("chart-axis"),
@@ -73,6 +77,27 @@
         pointRing: readToken("chart-point-ring"),
         pointStroke: readToken("chart-point-stroke")
       };
+    }
+
+    /*
+     * Category Mix is label-keyed, not position-keyed: a category keeps the same
+     * canonical series colour in the donut, legend, tooltip and theme sync.
+     * Roles resolve to --chart-series-1..4 (navy, axis slate, accent orange,
+     * accent-strong) — no literal colours here.
+     */
+    var CATEGORY_MIX_SERIES_ROLE =
+    {
+      Coffee: 0,
+      Tea: 1,
+      Latte: 2,
+      Fresh: 3
+    };
+
+    function resolveCategoryMixColor(label, index, palette)
+    {
+      var role = CATEGORY_MIX_SERIES_ROLE[label];
+      var seriesIndex = typeof role === "number" ? role : index;
+      return palette.series[seriesIndex % palette.series.length];
     }
 
     function applyChartThemeTokens(chart, palette, chartKind)
@@ -106,11 +131,13 @@
       }
       else if (chartKind === "categoryMix")
       {
-        dataset.backgroundColor = dataset.data.map(function(value, index)
+        chart.data.datasets.forEach(function(mixDataset)
         {
-          return palette.series[index % palette.series.length];
+          mixDataset.backgroundColor = mixDataset.data.map(function(value, index)
+          {
+            return resolveCategoryMixColor(chart.data.labels[index], index, palette);
+          });
         });
-        dataset.borderColor = palette.pointStroke;
       }
       else if (chartKind === "performance")
       {
@@ -126,6 +153,14 @@
             performanceDataset.pointBackgroundColor = color;
             performanceDataset.pointBorderColor = palette.pointStroke;
           }
+        });
+      }
+      else if (chartKind === "productProfitability")
+      {
+        chart.data.datasets.forEach(function(performanceDataset)
+        {
+          performanceDataset.backgroundColor = palette.series[0];
+          performanceDataset.borderColor = palette.series[0];
         });
       }
 
@@ -176,7 +211,7 @@
 
       [
         { chart: revenueChart, kind: "revenue" },
-        { chart: productProfitabilityChart, kind: "performance" },
+        { chart: productProfitabilityChart, kind: "productProfitability" },
         { chart: categoryPerformanceChart, kind: "categoryMix" },
         { chart: expenseChart, kind: "expense" }
       ].forEach(function(entry)

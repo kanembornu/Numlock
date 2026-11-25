@@ -51,6 +51,15 @@ Centralized role-based button colors. All buttons use `var(--button-*-bg)` and `
 - `--font-weight-bold`, `--font-weight-semibold`, `--font-weight-medium`, `--font-weight-normal`
 - `--card-border`, `--card-shadow`: panel borders and elevation
 
+### 1.4 Dashboard Icon & Typography Standards
+
+- `--bg-icon-dashboard` → `var(--bg-icon-card)` (`#EEF1F6`); `--fg-icon-dashboard` → `var(--fg-icon)` (`#1B2B50`).
+- All ordinary Dashboard icons (KPI, signal, insights/plans card, quick action, target reference) use `--bg-icon-dashboard` / `--fg-icon-dashboard`. Semantic badges keep semantic tokens.
+- Active step markers only: `--palette-accent-strong` (`#F97316`). Sequence nodes otherwise navy with white numerals.
+- Insights & Plans cards and headers: `var(--surface-1)` surface, `var(--card-border)` border. No brand/success tinted card fills.
+- Dashboard filters (`#dateFilterControls .ui-custom-select-*`): `12px` / `--font-weight-medium`, trigger `min-height: 40px`.
+- Top Products table: header `11px`, body `12px`, units `tabular-nums`.
+
 ---
 
 ## 2. Navigation & Layout
@@ -85,6 +94,9 @@ Centralized role-based button colors. All buttons use `var(--button-*-bg)` and `
 - **Chart axis/grid**: `--chart-axis` (`#64748B`), `--chart-grid` (`#E8E5DF`)
 - **Series colors**: `--chart-series-1` (`#1B2B50` navy), `--chart-series-5` (`#F97316` orange)
 - **KPI values**: font-size, font-weight, line-height standardized
+- **Category Mix donut**: deterministic label mapping — Coffee `#1B2B50`, Tea `#64748B`, Latte `#F97316`, Fresh `#C2410C`; legend dots use the same mapping
+- **Performance bars** (product profitability, expense): `--chart-series-1` navy
+- **Business Mix heading removed**: Category Mix and Serving Performance are independent aligned card headers
 
 ---
 

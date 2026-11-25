@@ -617,7 +617,7 @@
 
             <div class="recommendation-node">
 
-                <div class="flex h-7 w-7 items-center justify-center rounded-full ${config.dot} text-[10px] font-bold text-white">${index + 1}</div>
+                <div class="recommendation-node-index${index === 0 ? " recommendation-node-index--active" : ""}">${index + 1}</div>
 
             </div>
 
@@ -1378,26 +1378,13 @@
       if (!chartAvailable || !groups.length) return;
 
       var totalRevenue = groups.reduce(function(sum, item) { return sum + Number(item.revenue || 0); }, 0);
-      /*
-       * Category Mix needs four visually distinct primary colors.
-       * Keep the first, third and fourth colors theme-aware while
-       * forcing the second series to a clear purple accent.
-       */
-      var categoryColorOrder = [0, 2, 3, 5, 6, 7, 1];
 
+      // Canonical, token-derived category colours (shared with theme sync).
       var categoryColors = groups.map(function(item, index)
       {
-        if (index === 1)
-        {
-          return "#8b5cf6";
-        }
-
-        var paletteIndex = categoryColorOrder[
-          (index > 1 ? index - 1 : index) % categoryColorOrder.length
-        ] % chartPalette.series.length;
-
-        return chartPalette.series[paletteIndex];
+        return resolveCategoryMixColor(item.label, index, chartPalette);
       });
+
       categoryElements.categoryMixCenter.innerHTML = '<strong>' + formatPerformanceRevenueMillions(totalRevenue) + '</strong>';
       categoryElements.categoryMixLegend.innerHTML =
         '<div class="performance-detail-header">' +
@@ -1407,8 +1394,9 @@
         '</div>' +
         groups.map(function(item, index)
         {
+          var dotColor = resolveCategoryMixColor(item.label, index, chartPalette);
           return '<div class="performance-detail-row">' +
-            '<span><i class="performance-detail-dot" style="background:var(--chart-series-' + (index % 8 + 1) + ')"></i>' +
+            '<span><i class="performance-detail-dot" style="background:' + dotColor + '"></i>' +
               escapeUiHtml(item.label) +
             '</span>' +
             '<span class="performance-detail-revenue">' + formatChartCurrency(item.revenue) + '</span>' +
@@ -1482,7 +1470,7 @@
             }
           },
           plugins: { legend: { display: false }, tooltip: { backgroundColor: chartPalette.tooltipBackground, titleColor: chartPalette.tooltipText, bodyColor: chartPalette.tooltipText,
-            callbacks: { label: function(context) { var item = groups[context.dataIndex]; var share = totalRevenue > 0 ? Number(item.revenue || 0) / totalRevenue * 100 : 0; return "Revenue: " + formatChartCurrency(item.revenue) + " · " + share.toFixed(1) + "% · Margin " + Number(item.grossMarginPercent || 0).toFixed(1) + "%"; } } } }
+            callbacks: { label: function(context) { var item = groups[context.dataIndex]; var share = totalRevenue > 0 ? Number(item.revenue || 0) / totalRevenue * 100 : 0; return "Revenue: " + formatChartCurrency(item.revenue) + " · " + share.toFixed(1) + "% · Margin " + Number(item.grossMarginPercent || 0).toFixed(1) + "%"; }, labelColor: function(context) { var color = categoryColors[context.dataIndex]; return { backgroundColor: color, borderColor: color }; } } } }
         }
       });
     }
