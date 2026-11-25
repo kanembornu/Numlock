@@ -333,14 +333,14 @@
         approvedTargetPresentation.map(function(target)
         {
           return `
-            <li class="rounded-xl bg-slate-50">
-              <div class="target-reference-card-heading">
+            <li class="target-reference-card" style="background: transparent; border: 1px solid var(--card-border); border-radius: var(--radius-card);">
+              <div class="target-reference-card-grid" style="display: grid; grid-template-columns: 24px 1fr; gap: 8px; align-items: start;">
                 <span class="target-reference-icon" aria-hidden="true"><i class="fas ${target.icon}"></i></span>
-                <div class="target-reference-card-title text-slate-600">${target.label}</div>
-              </div>
-              <div class="target-reference-card-body min-w-0">
-                <div class="target-reference-card-value mt-1 font-bold text-slate-900">${target.value}</div>
-                <div class="target-reference-card-meta mt-1 text-slate-600">${target.description}</div>
+                <div class="target-reference-card-content">
+                  <div class="target-reference-card-title text-slate-600">${target.label}</div>
+                  <div class="target-reference-card-value font-bold text-slate-900">${target.value}</div>
+                  <div class="target-reference-card-meta text-slate-600">${target.description}</div>
+                </div>
               </div>
             </li>
           `;
@@ -1785,8 +1785,7 @@
           '<span class="intelligence-summary-icon" aria-hidden="true"><i class="fas fa-arrow-trend-' + (Number(res.revenueIntelligence.growthRate) < 0 ? 'down' : 'up') + '"></i></span>' +
           '<div class="intelligence-summary-content"><div class="intelligence-summary-title">Revenue Intelligence</div>' +
           '<div class="intelligence-summary-value-row"><strong class="intelligence-summary-metric">' + res.revenueIntelligence.direction +
-          ' · ' + (Number(res.revenueIntelligence.growthRate) < 0 ? '(' + Math.abs(Number(res.revenueIntelligence.growthRate)).toFixed(1) + '%)' : isFinite(Number(res.revenueIntelligence.growthRate)) ? Number(res.revenueIntelligence.growthRate).toFixed(1) + '%' : 'Unavailable') + '</strong><span class="intelligence-summary-divider" aria-hidden="true"></span>' +
-          '<span class="insights-status-badge ' + revenueMovementClass + '">' + res.revenueIntelligence.momentum + '</span></div></div></div>' +
+          ' · ' + (Number(res.revenueIntelligence.growthRate) < 0 ? '(' + Math.abs(Number(res.revenueIntelligence.growthRate)).toFixed(1) + '%)' : isFinite(Number(res.revenueIntelligence.growthRate)) ? Number(res.revenueIntelligence.growthRate).toFixed(1) + '%' : 'Unavailable') + '</strong><span class="intelligence-summary-divider" aria-hidden="true"></span></div></div></div>' +
           '<div class="intelligence-summary-card intelligence-summary-card--profit ' + profitMovementClass + '">' +
           '<span class="intelligence-summary-icon" aria-hidden="true"><i class="fas fa-arrow-trend-' + (Number(res.profitIntelligence.changeRate) < 0 ? 'down' : 'up') + '"></i></span>' +
           '<div class="intelligence-summary-content"><div class="intelligence-summary-title">Profit Intelligence</div>' +
@@ -2568,3 +2567,86 @@
     window.setProductsTabProfitabilityPage = setProductsTabProfitabilityPage;
     window.changeProductsTabProfitabilityPage = changeProductsTabProfitabilityPage;
     window.setProductsTabProfitabilityPageSize = setProductsTabProfitabilityPageSize;
+
+
+/* I07: Target Reference internal alignment - icon/title/value/description positioning */
+#dashboardPanelInsights #kpiTargetDetails > li {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--card-border);
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+
+#dashboardPanelInsights #kpiTargetDetails > li .target-reference-card-title {
+  font-size: var(--text-section-size);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--text-section-line);
+  color: var(--text-primary);
+  text-align: left;
+  align-self: start;
+}
+
+#dashboardPanelInsights #kpiTargetDetails > li .target-reference-card-value {
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  color: var(--text-primary);
+  text-align: left;
+  align-self: start;
+  margin-top: 4px;
+}
+
+#dashboardPanelInsights #kpiTargetDetails > li .target-reference-card-meta {
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  color: var(--text-muted);
+  text-align: left;
+  align-self: start;
+  margin-top: 4px;
+}
+
+#dashboardPanelInsights #kpiTargetDetails > li .target-reference-icon {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  align-self: start;
+  justify-self: start;
+}
+/* Target Reference: title, value and description have identical left alignment */
+        #dashboardPanelInsights .target-reference-title { font-size: var(--text-section-size); font-weight: var(--font-weight-bold); line-height: var(--text-section-line); color: var(--text-primary); text-align: left; }
+        #dashboardPanelInsights #kpiTargetProvenance { font-size: var(--text-caption-size); line-height: var(--text-caption-line); color: var(--text-muted); text-align: left; }
+        #dashboardPanelInsights #kpiTargetDetails { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; margin-left: 38px; }
+        #dashboardPanelInsights #kpiTargetDetails > li { min-width: 0; padding: 8px; border: 1px solid var(--card-border); font-size: var(--text-caption-size); line-height: var(--text-caption-line); color: var(--text-primary); text-align: left; position: relative; }
+        #dashboardPanelInsights #kpiTargetDetails > li::before {
+          content: "";
+          position: absolute;
+          left: 0;
+          top: 50%;
+          transform: translateY(-50%);
+          width: 24px;
+          height: 24px;
+          background: var(--bg-icon-dashboard);
+          border-radius: 50%;
+          border: 1px solid var(--card-border);
+        }
+        #dashboardPanelInsights #kpiTargetDetails > li .target-reference-card-title {
+          position: absolute;
+          left: 32px;
+          top: 0;
+          width: calc(100% - 32px);
+        }
+        #dashboardPanelInsights #kpiTargetDetails > li .target-reference-card-value {
+          position: absolute;
+          left: 32px;
+          top: calc(1.2 * 1em);
+          width: calc(100% - 32px);
+        }
+        #dashboardPanelInsights #kpiTargetDetails > li .target-reference-card-meta {
+          position: absolute;
+          left: 32px;
+          top: calc(2 * 1.2 * 1em);
+          width: calc(100% - 32px);
+        }
