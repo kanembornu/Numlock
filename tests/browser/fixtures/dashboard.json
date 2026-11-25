@@ -123,6 +123,33 @@
       "grossMarginChangePercent": 3.2
     }
   },
+  "productContribution": [
+    { "name": "Espresso", "revenue": 2125000, "contribution": 14.2 },
+    { "name": "Cappuccino", "revenue": 1980000, "contribution": 13.2 },
+    { "name": "Latte", "revenue": 1870000, "contribution": 12.5 },
+    { "name": "Cold Brew", "revenue": 1320000, "contribution": 8.8 },
+    { "name": "Americano", "revenue": 1265000, "contribution": 8.4 },
+    { "name": "Mocha", "revenue": 1050000, "contribution": 7 },
+    { "name": "Flat White", "revenue": 950000, "contribution": 6.3 },
+    { "name": "Macchiato", "revenue": 875000, "contribution": 5.8 },
+    { "name": "Affogato", "revenue": 700000, "contribution": 4.7 },
+    { "name": "Frappuccino", "revenue": 650000, "contribution": 4.3 }
+  ],
+  "forecast": {
+    "nextMonthRevenue": 1550000,
+    "growthRate": 4.5
+  },
+  "revenueConcentration": {
+    "product": "Espresso",
+    "contribution": 14.2,
+    "risk": "Low"
+  },
+  "paretoAnalysis": {
+    "totalProducts": 10,
+    "criticalProducts": 9,
+    "ratio": 90,
+    "concentration": "Low"
+  },
   "diagnosis": [
     { "level": "opportunity", "title": "Revenue Growth", "description": "Revenue up 12.5% vs last year. Consider expanding high-margin cold beverage line." }
   ],
