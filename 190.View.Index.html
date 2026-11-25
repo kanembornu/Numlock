@@ -1963,7 +1963,7 @@
         #dashboardPanelInsights .recommendation-item { position: relative; z-index: 1; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 5px 0; }
         #dashboardPanelInsights .recommendation-node { position: relative; z-index: 1; }
         #dashboardPanelInsights .recommendation-node-index { display: flex; width: 28px; height: 28px; align-items: center; justify-content: center; border-radius: 9999px; background: var(--fg-icon-dashboard); color: var(--surface-1); font-size: var(--type-chart-label-size); font-weight: var(--font-weight-bold); line-height: 1; }
-        #dashboardPanelInsights .recommendation-node-index--active { background: var(--palette-accent-strong); }
+        #dashboardPanelInsights .recommendation-node-index--active { background: var(--palette-accent); }
         #dashboardPanelInsights .recommendation-copy { margin-top: 6px; }
         #dashboardPanelInsights .recommendations-heading,
         #dashboardPanelInsights .action-roadmap-heading,
@@ -1976,7 +1976,7 @@
         #dashboardPanelInsights .action-roadmap-grid { margin-top: 16px; }
         #dashboardPanelInsights .business-maturity-scale { margin-top: 20px; }
         #dashboardPanelInsights .business-maturity-node { position: relative; z-index: 2; display: block; width: 8px; height: 8px; margin: 0 auto 10px; border-radius: 9999px; background: var(--border-strong); }
-        #dashboardPanelInsights .business-maturity-node--active { background: var(--palette-accent-strong); }
+        #dashboardPanelInsights .business-maturity-node--active { background: var(--palette-accent); }
         #dashboardPanelInsights .business-maturity-stage-label { font-size: var(--text-body-size); font-weight: var(--font-weight-bold); line-height: var(--text-body-line); }
         #dashboardPanelInsights .action-roadmap-grid::before { position: absolute; top: 13px; right: 12.5%; left: 12.5%; height: 2px; background: color-mix(in srgb, var(--brand) 28%, transparent); content: ""; }
         #dashboardPanelInsights .action-roadmap-title { font-size: var(--text-section-size); font-weight: var(--font-weight-bold); line-height: var(--text-section-line); }
@@ -2506,7 +2506,10 @@
       .hf-top-products-table tbody th, .hf-top-products-table tbody td { font-size: 12px !important; font-weight: var(--font-weight-normal) !important; line-height: var(--text-label-line) !important; }
       .hf-top-products-table tbody th { font-weight: var(--font-weight-semibold) !important; }
       .hf-top-products-table .hf-top-products-units { font-variant-numeric: tabular-nums; }
-      .ui-custom-select-trigger, .ui-custom-select-option { font-family: var(--font-sans) !important; font-size: 12px !important; font-weight: var(--font-weight-medium) !important; line-height: var(--text-label-line) !important; }
+      .ui-custom-select-trigger, .ui-custom-select-option { font-family: var(--font-sans) !important; font-size: 16px !important; font-weight: var(--font-weight-medium) !important; line-height: var(--text-label-line) !important; }
+      /* Dashboard-only filter typography; Transaction/Products controls keep the global 16px. */
+      #dashboardPanelOverview #dateFilterControls .ui-custom-select-trigger,
+      #dashboardPanelPerformance .ui-custom-select-trigger { font-size: 12px !important; font-weight: var(--font-weight-medium) !important; line-height: var(--text-label-line) !important; }
       #transactionsTableScroll th { font-size: 16px !important; font-weight: var(--font-weight-bold) !important; line-height: var(--text-label-line) !important; }
       #transactionsTableScroll td { font-size: var(--text-body-size) !important; font-weight: var(--font-weight-normal) !important; line-height: var(--text-body-line) !important; }
       .ui-custom-select-option { display: flex !important; height: 40px !important; min-height: 40px !important; align-items: center !important; padding: 0 12px !important; }
@@ -2552,7 +2555,7 @@
         #dashboardPanelOverview #revenueChartTitle { white-space: nowrap !important; font-size: var(--mobile-text-section) !important; line-height: var(--mobile-line-section) !important; }
         #dashboardPanelOverview #dateFilterControls { display: flex !important; width: auto !important; min-width: 108px !important; flex: 0 1 148px !important; flex-wrap: nowrap !important; justify-content: flex-end !important; }
         #dashboardPanelOverview #dateFilterControls > .ui-custom-select { width: clamp(108px, 30vw, 148px) !important; min-width: 108px !important; max-width: 148px !important; }
-        #dashboardPanelOverview #dateFilterControls > .ui-custom-select-trigger { min-height: 40px !important; font-size: 12px !important; font-weight: var(--font-weight-medium) !important; line-height: var(--text-label-line) !important; }
+        #dashboardPanelOverview #dateFilterControls .ui-custom-select-trigger { min-height: 40px !important; font-size: 12px !important; font-weight: var(--font-weight-medium) !important; line-height: var(--text-label-line) !important; }
         #dashboardPanelOverview .hf-kpi-card .hf-section-label { font-size: var(--text-component-size) !important; line-height: var(--text-component-line) !important; }
         #dashboardPanelOverview .hf-kpi-card .overview-kpi-value { font-size: var(--text-display-size) !important; line-height: var(--text-display-line) !important; white-space: normal !important; text-wrap: wrap !important; overflow-wrap: anywhere; }
         #dashboardPanelOverview #revenueChartSection .hf-analytics-card-header { flex-direction: column !important; align-items: stretch !important; }

@@ -1307,7 +1307,7 @@
         data: {
           labels: displayedProducts.map(function(item) { return item.label; }),
           datasets: [
-            { label: "Gross Margin", numlockThemeRole: "margin", data: displayedProducts.map(function(item) { return item.grossMargin; }), backgroundColor: chartPalette.series[1], borderColor: chartPalette.series[1], borderRadius: 5, barPercentage: 0.84, categoryPercentage: 0.80 }
+            { label: "Gross Margin", numlockThemeRole: "margin", data: displayedProducts.map(function(item) { return item.grossMargin; }), backgroundColor: chartPalette.series[0], borderColor: chartPalette.series[0], borderRadius: 5, barPercentage: 0.84, categoryPercentage: 0.80 }
           ]
         },
         plugins: [productProfitabilityLabelPlugin],
