@@ -57,7 +57,7 @@ Centralized role-based button colors. All buttons use `var(--button-*-bg)` and `
 - All ordinary Dashboard icons (KPI, signal, insights/plans card, quick action, target reference) use `--bg-icon-dashboard` / `--fg-icon-dashboard`. Semantic badges keep semantic tokens.
 - Active step markers only: `--palette-accent` (`#F97316`). Sequence nodes otherwise navy with white numerals.
 - Insights & Plans cards and headers: `var(--surface-1)` surface, `var(--card-border)` border. No brand/success tinted card fills.
-- Dashboard filters (`#dateFilterControls .ui-custom-select-*`): `12px` / `--font-weight-medium`, trigger `min-height: 40px`.
+- Dashboard filters (`#dateFilterControls .ui-custom-select-*`): `12px` / `--font-weight-medium`. Trigger keeps the base `30px` height at ≥640px and grows to `min-height: 40px` at ≤639px. The compact `#performanceGrouping` control keeps its `28px` header height.
 - Top Products table: header `11px`, body `12px`, units `tabular-nums`.
 
 ---
