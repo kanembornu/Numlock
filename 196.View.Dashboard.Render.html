@@ -1516,12 +1516,24 @@
           '<div class="serving-type-meter-slot"><div class="hot-cold-meter" title="COGS ' + formatChartCurrency(item.cogs) + '"><span style="width:' + width.toFixed(1) + '%"></span></div></div></div></article>';
       }).join("");
 
+      var revenueLeaderCard = '<div class="nm-serving-leader-card">' +
+        '<div class="nm-serving-leader-label">Revenue Leader</div>' +
+        '<div class="nm-serving-leader-row">' +
+        '<span class="nm-serving-leader-name">' + escapeUiHtml(revenueLeader ? revenueLeader.label : "—") + '</span>' +
+        '<span class="nm-serving-leader-value">+' + formatChartCurrency(revenueDifference) + '</span>' +
+        '</div>' +
+        '</div>';
+
+      var marginLeaderCard = '<div class="nm-serving-leader-card">' +
+        '<div class="nm-serving-leader-label">Margin Leader</div>' +
+        '<div class="nm-serving-leader-row">' +
+        '<span class="nm-serving-leader-name">' + escapeUiHtml(marginLeader ? marginLeader.label : "—") + '</span>' +
+        '<span class="nm-serving-leader-value">+' + marginDifference.toFixed(1) + ' pts</span>' +
+        '</div>' +
+        '</div>';
+
       hotColdElements.hotColdComparison.innerHTML =
-        '<div class="hot-cold-card-grid">' + cards + '</div>' +
-        '<section class="hot-cold-performance" aria-label="Performance comparison"><div class="hot-cold-performance-grid">' +
-        '<div class="serving-comparison-item"><div class="serving-comparison-label">Revenue Leader</div><div class="serving-comparison-result"><div class="serving-comparison-leader">' + escapeUiHtml(revenueLeader ? revenueLeader.label : "—") + '</div><div class="serving-comparison-value">+' + formatChartCurrency(revenueDifference) + '</div></div></div>' +
-        '<div class="serving-comparison-item"><div class="serving-comparison-label">Margin Leader</div><div class="serving-comparison-result"><div class="serving-comparison-leader">' + escapeUiHtml(marginLeader ? marginLeader.label : "—") + '</div><div class="serving-comparison-value">+' + marginDifference.toFixed(1) + ' pts</div></div></div>' +
-        '</div></section>';
+        '<div class="nm-serving-card-grid">' + cards + revenueLeaderCard + marginLeaderCard + '</div>';
     }
 
     function renderExpenseChart(expenseBreakdown)

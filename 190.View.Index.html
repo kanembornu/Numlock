@@ -733,26 +733,11 @@
         #dashboardPanelPerformance .performance-detail-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 999px; }
         #dashboardPanelPerformance .performance-comparison-shell { min-height: 232px; }
         #dashboardPanelPerformance #hotColdWrapper { position: relative; display: flex; min-height: 0; flex: 1 1 auto; overflow: hidden; }
-        #dashboardPanelPerformance .hot-cold-comparison { box-sizing: border-box; display: flex; width: 100%; min-height: 0; flex: 1 1 auto; flex-direction: column; gap: 10px; }
-        #dashboardPanelPerformance .hot-cold-card-grid { display: grid; height: auto !important; min-height: auto !important; max-height: none !important; flex: 0 0 auto !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
-        #dashboardPanelPerformance .hot-cold-card { box-sizing: border-box; display: flex; height: 100%; min-width: 0; min-height: 0; flex-direction: column; border: 1px solid var(--card-border); border-radius: 8px; background: var(--surface-1); }
-        #dashboardPanelPerformance .hot-cold-card .hot-cold-label { display: flex; min-height: 30px; align-items: center; padding: 0 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold); line-height: var(--text-caption-line); }
 
-/* Serving Performance hot/cold subcard headers */
-#dashboardPanelPerformance .hot-cold-card:nth-child(1) .hot-cold-label {
-  background: #F97316 !important;
-  color: #FFFFFF !important;
-  text-align: center !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-#dashboardPanelPerformance .hot-cold-card:nth-child(2) .hot-cold-label {
-  background: #1B2B50 !important;
-  color: #FFFFFF !important;
-  text-align: center !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
+/* Hot/Cold metric cards — shared internal structure */
+#dashboardPanelPerformance .hot-cold-card { box-sizing: border-box; display: flex; height: 100%; min-width: 0; min-height: 0; flex-direction: column; background: var(--surface-1); }
+#dashboardPanelPerformance .hot-cold-card .hot-cold-label { display: flex; min-height: 30px; align-items: center; padding: 0 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold); line-height: var(--text-caption-line); }
+
         #dashboardPanelPerformance .serving-type-card-body { display: grid; min-height: 0; flex: 1 1 auto; grid-template-rows: minmax(0, 1fr) 6px; row-gap: 12px; padding: 4px 10px 12px; }
         #dashboardPanelPerformance .serving-type-card-metrics { display: grid; height: 100%; min-height: 0; grid-template-rows: repeat(3, auto); align-content: space-between; row-gap: 8px; }
         #dashboardPanelPerformance .serving-type-metric { display: grid; min-width: 0; row-gap: 1px; }
@@ -762,60 +747,195 @@
         #dashboardPanelPerformance .serving-type-margin-value { font-size: var(--text-component-size); }
         #dashboardPanelPerformance .serving-type-margin-value { line-height: 20px; }
         #dashboardPanelPerformance .serving-type-metric-label { color: var(--text-muted); font-size: var(--type-chart-label-size); font-weight: var(--font-weight-medium); line-height: var(--type-chart-label-line); }
-        #dashboardPanelPerformance .hot-cold-card:nth-child(1) .hot-cold-label { background: var(--surface-1); color: var(--text-secondary); }
-        #dashboardPanelPerformance .hot-cold-card:nth-child(2) .hot-cold-label { background: var(--surface-1); color: var(--text-secondary); }
         #dashboardPanelPerformance .hot-cold-meter { width: 100%; height: 6px; margin: 0; align-self: end; overflow: hidden; border-radius: 999px; background: var(--border-subtle); }
         #dashboardPanelPerformance .serving-type-meter-slot { display: flex; height: 6px; align-items: flex-end; }
         #dashboardPanelPerformance .hot-cold-meter > span { display: block; height: 100%; border-radius: inherit; background: var(--palette-navy); }
         #dashboardPanelPerformance .hot-cold-card:nth-child(1) .hot-cold-meter > span { background: var(--palette-accent); }
-        #dashboardPanelPerformance .hot-cold-performance { height: auto; min-height: 64px; max-height: none; flex: 0 0 auto; }
-        #dashboardPanelPerformance .hot-cold-performance-grid { box-sizing: border-box; display: grid; height: auto; min-height: 64px; max-height: none; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; border: 1px solid var(--border-subtle); border-radius: var(--radius-card); background: #FFFFFF; }
-        #dashboardPanelPerformance .serving-comparison-item { display: grid; min-width: 0; grid-template-rows: repeat(2, 16px); align-content: center; padding: 1px 10px; }
-        #dashboardPanelPerformance .serving-comparison-item + .serving-comparison-item { border-left: 1px solid var(--border-subtle); }
-        #dashboardPanelPerformance .serving-comparison-label { color: var(--text-muted); font-size: var(--type-chart-label-size); font-weight: var(--font-weight-medium); line-height: var(--type-chart-label-line); }
-        #dashboardPanelPerformance .serving-comparison-result { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 72px; padding: 10px 12px; border: 1px solid #E2DCD2; border-radius: var(--radius-card); background: #FFFFFF; }
-        #dashboardPanelPerformance .serving-comparison-leader { overflow: visible; color: var(--text-primary); font-size: var(--text-body-size); font-weight: var(--font-weight-semibold); line-height: var(--text-body-line); text-overflow: ellipsis; white-space: nowrap; }
-        #dashboardPanelPerformance .serving-comparison-value { flex: 0 0 auto; color: var(--success); font-size: var(--type-chart-label-size); font-weight: var(--font-weight-medium); line-height: var(--type-chart-label-line); text-align: right; white-space: nowrap; margin-top: 6px; }
 
-/* Four-card Serving Type Performance layout */
-#dashboardPanelPerformance #hotColdChartSection {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: auto auto;
-  gap: 12px;
-  align-items: stretch;
+/* Serving Type Performance — internal four-card grid */
+#dashboardPanelPerformance #hotColdChartSection .nm-serving-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
 }
 
-/* Hot card header */
-#dashboardPanelPerformance .hot-cold-card:nth-child(1) .hot-cold-label {
+#dashboardPanelPerformance #hotColdChartSection .nm-serving-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+  width: 100%;
+}
+
+/* Hot/Cold metric cards — direct grid children */
+#dashboardPanelPerformance #hotColdChartSection .hot-cold-card,
+#dashboardPanelPerformance #hotColdChartSection .nm-serving-leader-card {
+  min-width: 0;
+  box-sizing: border-box;
+  background: #FFFFFF;
+  border: 1px solid #E2DCD2;
+  border-radius: var(--radius-card);
+}
+
+#dashboardPanelPerformance #hotColdChartSection .hot-cold-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+/* Hot card header — orange */
+#dashboardPanelPerformance #hotColdChartSection .hot-cold-card:nth-child(1) .hot-cold-label {
   background: #F97316 !important;
   color: #FFFFFF !important;
   text-align: center !important;
   align-items: center !important;
   justify-content: center !important;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
-/* Cold card header */
-#dashboardPanelPerformance .hot-cold-card:nth-child(2) .hot-cold-label {
+/* Cold card header — navy */
+#dashboardPanelPerformance #hotColdChartSection .hot-cold-card:nth-child(2) .hot-cold-label {
   background: #1B2B50 !important;
   color: #FFFFFF !important;
   text-align: center !important;
   align-items: center !important;
   justify-content: center !important;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
-/* Serving performance leader cards - consistent height and no clipping */
-#dashboardPanelPerformance .serving-comparison-result {
+/* Metric card body */
+#dashboardPanelPerformance #hotColdChartSection .serving-type-card-body {
+  display: grid;
+  min-height: 0;
+  flex: 1 1 auto;
+  grid-template-rows: minmax(0, 1fr) 6px;
+  row-gap: 12px;
+  padding: 4px 10px 12px;
+}
+
+#dashboardPanelPerformance #hotColdChartSection .serving-type-card-metrics {
+  display: grid;
+  height: 100%;
+  min-height: 0;
+  grid-template-rows: repeat(3, auto);
+  align-content: space-between;
+  row-gap: 8px;
+}
+
+#dashboardPanelPerformance #hotColdChartSection .serving-type-metric {
+  display: grid;
+  min-width: 0;
+  row-gap: 1px;
+}
+
+#dashboardPanelPerformance #hotColdChartSection .serving-type-metric-value {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: var(--text-body-size);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--text-body-line);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#dashboardPanelPerformance #hotColdChartSection .serving-type-revenue-value {
+  font-size: var(--text-component-size);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--text-component-line);
+}
+
+#dashboardPanelPerformance #hotColdChartSection .serving-type-gross-margin-value,
+#dashboardPanelPerformance #hotColdChartSection .serving-type-margin-value {
+  font-size: var(--text-component-size);
+}
+
+#dashboardPanelPerformance #hotColdChartSection .serving-type-margin-value {
+  line-height: 20px;
+}
+
+#dashboardPanelPerformance #hotColdChartSection .serving-type-metric-label {
+  color: var(--text-muted);
+  font-size: var(--type-chart-label-size);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--type-chart-label-line);
+}
+
+#dashboardPanelPerformance #hotColdChartSection .hot-cold-meter {
+  width: 100%;
+  height: 6px;
+  margin: 0;
+  align-self: end;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--border-subtle);
+}
+
+#dashboardPanelPerformance #hotColdChartSection .serving-type-meter-slot {
+  display: flex;
+  height: 6px;
+  align-items: flex-end;
+}
+
+#dashboardPanelPerformance #hotColdChartSection .hot-cold-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--palette-navy);
+}
+
+#dashboardPanelPerformance #hotColdChartSection .hot-cold-card:nth-child(1) .hot-cold-meter > span {
+  background: var(--palette-accent);
+}
+
+/* Leader cards — independent cards in the grid */
+#dashboardPanelPerformance #hotColdChartSection .nm-serving-leader-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px 12px;
+  gap: 6px;
   min-height: 64px;
-  border: 1px solid #E2DCD2;
-  border-radius: var(--radius-card);
-  background: #FFFFFF;
-  overflow: visible;
 }
 
-/* Leader label and value styling */
-#dashboardPanelPerformance .serving-comparison-label { color: var(--text-primary); font-size: var(--text-body-size); font-weight: 600; line-height: var(--text-body-line); text-overflow: ellipsis; white-space: nowrap; margin-bottom: 2px; }
-#dashboardPanelPerformance .serving-comparison-value { flex: 0 0 auto; color: var(--success); font-size: var(--type-chart-label-size); font-weight: var(--font-weight-medium); line-height: var(--type-chart-label-line); text-align: right; white-space: nowrap; margin-top: 6px; }
+#dashboardPanelPerformance #hotColdChartSection .nm-serving-leader-label {
+  color: var(--text-muted);
+  font-size: var(--type-chart-label-size);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--type-chart-label-line);
+}
+
+#dashboardPanelPerformance #hotColdChartSection .nm-serving-leader-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+#dashboardPanelPerformance #hotColdChartSection .nm-serving-leader-name {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: var(--text-body-size);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--text-body-line);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+#dashboardPanelPerformance #hotColdChartSection .nm-serving-leader-value {
+  flex: 0 0 auto;
+  color: var(--success);
+  font-size: var(--type-chart-label-size);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--type-chart-label-line);
+  text-align: right;
+  white-space: nowrap;
+}
 
 /* Phase 7B.3 — Row 2B clean reconciliation */
 
@@ -3469,7 +3589,7 @@
       </section>
 
       <section id="hotColdChartSection" class="analytics-surface min-w-0 rounded-xl border p-3" role="region" aria-labelledby="hotColdChartTitle">
-        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="nm-serving-heading-row mb-2 flex flex-wrap items-center justify-between gap-2">
           <h2 id="hotColdChartTitle" class="text-sm font-bold"><span class="serving-title-full">Serving Type Performance</span><span class="serving-title-short">Serving Performance</span></h2>
           <button type="button" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold ui-theme-secondary" onclick="applyTransactionDrilldown('sales', '', 'Product distribution transactions')">View transactions</button>
         </div>
