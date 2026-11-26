@@ -97,6 +97,7 @@ Centralized role-based button colors. All buttons use `var(--button-*-bg)` and `
 - **Category Mix donut**: deterministic label mapping — Coffee `#1B2B50`, Tea `#64748B`, Latte `#F97316`, Fresh `#C2410C`; legend dots use the same mapping
 - **Performance bars** (product profitability, expense): `--chart-series-1` navy
 - **Business Mix heading removed**: Category Mix and Serving Performance are independent aligned card headers
+- **Performance subtab card composition** (production @884 parity): Category Mix and Serving Performance render `--card-bg` `#FFFFFF` surfaces with `--card-border`; both card headings are 18px / 600 / 1.3; desktop grid remains 20 columns with Product Profitability at `span 8` and Performance Secondary Grid at `span 12` split into two equal tracks; below a 1100px panel container the grid stacks (`1 / -1`) and the decision row becomes single-column so bottom content stays reachable without horizontal overflow
 
 ---
 
