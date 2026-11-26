@@ -768,15 +768,14 @@
         #dashboardPanelPerformance .serving-type-meter-slot { display: flex; height: 6px; align-items: flex-end; }
         #dashboardPanelPerformance .hot-cold-meter > span { display: block; height: 100%; border-radius: inherit; background: var(--palette-navy); }
         #dashboardPanelPerformance .hot-cold-card:nth-child(1) .hot-cold-meter > span { background: var(--palette-accent); }
-        #dashboardPanelPerformance .hot-cold-performance { height: 42px; min-height: 42px; max-height: 42px; flex: 0 0 42px; }
-        #dashboardPanelPerformance .hot-cold-performance-grid { box-sizing: border-box; display: grid; height: 42px; min-height: 42px; max-height: 42px; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--surface-1); }
+        #dashboardPanelPerformance .hot-cold-performance { height: auto; min-height: 64px; max-height: none; flex: 0 0 auto; }
+        #dashboardPanelPerformance .hot-cold-performance-grid { box-sizing: border-box; display: grid; height: auto; min-height: 64px; max-height: none; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; border: 1px solid var(--border-subtle); border-radius: var(--radius-card); background: #FFFFFF; }
         #dashboardPanelPerformance .serving-comparison-item { display: grid; min-width: 0; grid-template-rows: repeat(2, 16px); align-content: center; padding: 1px 10px; }
         #dashboardPanelPerformance .serving-comparison-item + .serving-comparison-item { border-left: 1px solid var(--border-subtle); }
         #dashboardPanelPerformance .serving-comparison-label { color: var(--text-muted); font-size: var(--type-chart-label-size); font-weight: var(--font-weight-medium); line-height: var(--type-chart-label-line); }
-        #dashboardPanelPerformance .serving-comparison-result { display: flex; min-width: 0; align-items: baseline; justify-content: space-between; gap: 8px; }
-        #dashboardPanelPerformance .serving-comparison-leader { overflow: hidden; color: var(--text-primary); font-size: var(--text-body-size); font-weight: var(--font-weight-semibold); line-height: var(--text-body-line); text-overflow: ellipsis; white-space: nowrap; min-height: 56px; }
-        #dashboardPanelPerformance .serving-comparison-result { display: flex; min-width: 0; align-items: baseline; justify-content: space-between; gap: 8px; min-height: 56px; padding-top: 10px; padding-bottom: 10px; }
-        #dashboardPanelPerformance .serving-comparison-value { flex: 0 0 auto; color: var(--success); font-size: var(--type-chart-label-size); font-weight: var(--font-weight-medium); line-height: var(--type-chart-label-line); text-align: right; white-space: nowrap; }
+        #dashboardPanelPerformance .serving-comparison-result { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 72px; padding: 10px 12px; border: 1px solid #E2DCD2; border-radius: var(--radius-card); background: #FFFFFF; }
+        #dashboardPanelPerformance .serving-comparison-leader { overflow: visible; color: var(--text-primary); font-size: var(--text-body-size); font-weight: var(--font-weight-semibold); line-height: var(--text-body-line); text-overflow: ellipsis; white-space: nowrap; }
+        #dashboardPanelPerformance .serving-comparison-value { flex: 0 0 auto; color: var(--success); font-size: var(--type-chart-label-size); font-weight: var(--font-weight-medium); line-height: var(--type-chart-label-line); text-align: right; white-space: nowrap; margin-top: 6px; }
                 /* Phase 7B.3 — Row 2B clean reconciliation */
 
         /* Category Mix card geometry. */
@@ -1837,7 +1836,7 @@
          * creating the requested breathing room above the grid.
          */
         #dashboardPanelPerformance #categoryMixLegend {
-          top: 209px !important;
+          top: 227px !important;
           left: 4px !important;
           right: 4px !important;
         }
