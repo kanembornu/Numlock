@@ -776,7 +776,48 @@
         #dashboardPanelPerformance .serving-comparison-result { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 72px; padding: 10px 12px; border: 1px solid #E2DCD2; border-radius: var(--radius-card); background: #FFFFFF; }
         #dashboardPanelPerformance .serving-comparison-leader { overflow: visible; color: var(--text-primary); font-size: var(--text-body-size); font-weight: var(--font-weight-semibold); line-height: var(--text-body-line); text-overflow: ellipsis; white-space: nowrap; }
         #dashboardPanelPerformance .serving-comparison-value { flex: 0 0 auto; color: var(--success); font-size: var(--type-chart-label-size); font-weight: var(--font-weight-medium); line-height: var(--type-chart-label-line); text-align: right; white-space: nowrap; margin-top: 6px; }
-                /* Phase 7B.3 — Row 2B clean reconciliation */
+
+/* Four-card Serving Type Performance layout */
+#dashboardPanelPerformance #hotColdChartSection {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto auto;
+  gap: 12px;
+  align-items: stretch;
+}
+
+/* Hot card header */
+#dashboardPanelPerformance .hot-cold-card:nth-child(1) .hot-cold-label {
+  background: #F97316 !important;
+  color: #FFFFFF !important;
+  text-align: center !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Cold card header */
+#dashboardPanelPerformance .hot-cold-card:nth-child(2) .hot-cold-label {
+  background: #1B2B50 !important;
+  color: #FFFFFF !important;
+  text-align: center !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Serving performance leader cards - consistent height and no clipping */
+#dashboardPanelPerformance .serving-comparison-result {
+  min-height: 64px;
+  border: 1px solid #E2DCD2;
+  border-radius: var(--radius-card);
+  background: #FFFFFF;
+  overflow: visible;
+}
+
+/* Leader label and value styling */
+#dashboardPanelPerformance .serving-comparison-label { color: var(--text-primary); font-size: var(--text-body-size); font-weight: 600; line-height: var(--text-body-line); text-overflow: ellipsis; white-space: nowrap; margin-bottom: 2px; }
+#dashboardPanelPerformance .serving-comparison-value { flex: 0 0 auto; color: var(--success); font-size: var(--type-chart-label-size); font-weight: var(--font-weight-medium); line-height: var(--type-chart-label-line); text-align: right; white-space: nowrap; margin-top: 6px; }
+
+/* Phase 7B.3 — Row 2B clean reconciliation */
 
         /* Category Mix card geometry. */
         #dashboardPanelPerformance #categoryPerformanceSection {
