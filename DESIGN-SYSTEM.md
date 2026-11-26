@@ -98,6 +98,8 @@ Centralized role-based button colors. All buttons use `var(--button-*-bg)` and `
 - **Performance bars** (product profitability, expense): `--chart-series-1` navy
 - **Business Mix heading removed**: Category Mix and Serving Performance are independent aligned card headers
 - **Performance subtab card composition** (production @884 parity): Category Mix and Serving Performance render `--card-bg` `#FFFFFF` surfaces with `--card-border`; both card headings are 18px / 600 / 1.3; desktop grid remains 20 columns with Product Profitability at `span 8` and Performance Secondary Grid at `span 12` split into two equal tracks; below a 1100px panel container the grid stacks (`1 / -1`) and the decision row becomes single-column so bottom content stays reachable without horizontal overflow
+- **Performance three-card row**: the three cards stretch to one shared row height (no fixed card height; Category Mix / Serving Performance keep a 348px content floor for the four-row Kind legend) and use a uniform 12px horizontal gap, with the rightmost card flush to the grid edge
+- **Business Maturity stage nodes**: `#businessMaturityCard .nm-maturity-node` is styled in `190.View.Index.html` (28px circle, `--palette-accent` orange, `--text-on-dark` numerals) because the renderer's arbitrary Tailwind background utility is not emitted by the built sheet and the global cream `.text-white` override neutralizes the numeral color
 
 ---
 

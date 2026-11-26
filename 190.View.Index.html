@@ -636,18 +636,18 @@
         @container (min-width: 658px) {
           .hf-overview-evidence { grid-template-columns: minmax(320px, 3fr) minmax(320px, 1fr) !important; }
         }
-        #dashboardPanelPerformance:not([hidden]) { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); grid-template-rows: max-content auto auto; align-content: stretch; column-gap: 15px; row-gap: 6px; }
+        #dashboardPanelPerformance:not([hidden]) { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); grid-template-rows: max-content auto auto; align-content: stretch; column-gap: 12px; row-gap: 6px; }
         #dashboardPanelPerformance > section,
         #dashboardPanelPerformance > div { min-height: 0; height: auto; margin: 0; }
         #dashboardPanelPerformance #performanceSnapshotSection { grid-column: 1 / -1; }
         #dashboardPanelPerformance #performanceSnapshotSection > .mb-2 { display: none; }
-        #dashboardPanelPerformance #productProfitabilitySection { grid-column: span 8; display: grid; grid-template-rows: max-content minmax(0, 1fr) max-content; align-content: stretch; align-self: start; gap: 6px; height: auto; max-height: none; }
+        #dashboardPanelPerformance #productProfitabilitySection { grid-column: span 8; display: grid; grid-template-rows: max-content minmax(0, 1fr) max-content; align-content: stretch; align-self: stretch; gap: 6px; height: auto; max-height: none; }
         #dashboardPanelPerformance #productProfitabilityWrapper { height: auto; min-height: 0; max-height: none; }
         #dashboardPanelPerformance .product-profitability-header { display: flex; min-width: 0; align-items: flex-start; justify-content: space-between; gap: 12px; }
         #dashboardPanelPerformance .product-profitability-action { flex: 0 0 auto; min-height: 28px; border: 1px solid var(--card-border); border-radius: 8px; padding: 4px 9px; background: var(--surface-1); color: var(--text-secondary); font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold); line-height: var(--text-caption-line); }
         #dashboardPanelPerformance .product-profitability-formula { display: flex; min-height: 24px; align-items: center; gap: 6px; border-radius: 7px; padding: 5px 8px; background: var(--surface-2); color: var(--text-muted); font-size: var(--type-chart-label-size); font-weight: var(--font-weight-semibold); line-height: var(--type-chart-label-line); }
         #dashboardPanelPerformance .product-profitability-formula i { font-size: var(--type-chart-label-size); }
-        #dashboardPanelPerformance #performanceSecondaryGrid { display: grid; grid-column: span 12; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; align-items: stretch; min-height: auto; }
+        #dashboardPanelPerformance #performanceSecondaryGrid { display: grid; grid-column: span 12; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0; align-items: stretch; min-height: auto; }
         
         #dashboardPanelPerformance #categoryPerformanceSection { position: relative; min-width: 0; overflow: visible; }
         #dashboardPanelPerformance #hotColdChartSection { position: relative; min-width: 0; overflow: visible; }
@@ -1823,32 +1823,22 @@
           right: 4px !important;
         }
 
-        /* Phase 7B.3 — Row 2B final bottom alignment */
+        /* Phase 7B.3 — Row 2B natural stretch */
 
         /*
-         * TOP POSITION IS APPROVED / FROZEN.
+         * Both inner cards stretch to the outer row height instead of a
+         * fixed pixel height, so Category Mix, Serving Performance and
+         * Product Profitability share one bottom edge at every width.
          *
-         * Keep translateY(-10px) exactly as-is.
-         * Extend only the bottom edge by an additional 12px.
-         *
-         * Previous:
-         *   height = 100% + 10px
-         *
-         * Final:
-         *   height = 100% + 22px
-         *
-         * Net result:
-         * - top unchanged
-         * - chart/header unchanged
-         * - Category Mix grid screen position unchanged
-         * - bottom moves down 12px to align with
-         *   Product Profitability formula footer
+         * min-height 348px is the measured floor that keeps the complete
+         * Kind table (4 rows incl. Fresh) inside the card; the absolutely
+         * positioned legend cannot contribute to intrinsic height.
          */
         #dashboardPanelPerformance #categoryPerformanceSection,
         #dashboardPanelPerformance #hotColdChartSection {
-          height: calc(316px + 14px) !important;
-          min-height: calc(316px + 14px) !important;
-          transform: translateY(-10px) !important;
+          height: auto !important;
+          min-height: 348px !important;
+          transform: none !important;
           align-self: stretch !important;
         }
 
@@ -1948,6 +1938,8 @@
         #dashboardPanelInsights #businessMaturityCard .nm-maturity-fill { display: block; height: 100%; background: #1B2B50; }
         #dashboardPanelInsights #businessMaturityCard .nm-maturity-stage-label { display: block; margin-top: 8px; font-size: 12px; font-weight: 600; color: #475569; line-height: 1.4; }
         #dashboardPanelInsights #businessMaturityCard .nm-maturity-range-label { display: block; margin-top: 2px; font-size: 10px; font-weight: 400; color: #64748B; line-height: 1.4; }
+        /* Stage nodes: the renderer's arbitrary Tailwind bg utility is absent from the built sheet and .text-white is neutralized by the global cream override, so the accepted orange circle is restored here (mirrors .action-roadmap-node). */
+        #dashboardPanelInsights #businessMaturityCard .nm-maturity-node { display: inline-flex; width: 28px; height: 28px; flex: 0 0 28px; align-items: center; justify-content: center; border-radius: 9999px; background: var(--palette-accent); color: var(--text-on-dark) !important; font-size: 12px; font-weight: 700; line-height: 1; z-index: 2; }
         #dashboardPanelInsights #recommendationsSection,
         #dashboardPanelInsights #actionRoadmapCard { margin: 0; padding: 12px 16px; border: 1px solid var(--card-border); border-radius: var(--radius-card); background: var(--surface-1); }
         #dashboardPanelInsights #recommendationContainer { position: relative; display: grid; min-height: 0; align-content: space-between; overflow: hidden; }
