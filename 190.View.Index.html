@@ -587,19 +587,14 @@
         #dashboardPanelPerformance #categoryMixDataLabels.category-mix-side-labels + #categoryMixLegend { margin-top: 28px; }
         #dashboardPanelPerformance #categoryMixDataLabels.category-mix-side-labels:has(> span:nth-child(3)) + #categoryMixLegend { margin-top: 48px; }
       }
-      /* Canonical analytical card heading: Category Mix and Serving Performance
-         share this single role so both headers render identically. The
-         !important guards are required only because the generic Performance
-         h2 rule below forces --text-section-size on every panel heading. */
-      #dashboardPanelPerformance #categoryPerformanceTitle,
-#dashboardPanelPerformance #hotColdChartTitle { min-width: 0; margin: 0; color: rgb(30, 41, 59); font-size: 14px !important; font-weight: 600 !important; line-height: 1.2 !important; letter-spacing: -0.01em; white-space: nowrap; }
-#dashboardPanelPerformance .performance-card-title { min-width: 0; margin: 0; color: rgb(30, 41, 59); font-size: 14px !important; font-weight: 600 !important; line-height: 1.2 !important; letter-spacing: -0.01em; white-space: nowrap; }
+      #dashboardPanelPerformance #categoryPerformanceTitle { white-space: nowrap; font-size: 14px !important; font-weight: 600 !important; line-height: 1.2 !important; }
       #dashboardPanelPerformance .category-mix-center { position: absolute; transform: translate(-50%, -50%); text-align: center; pointer-events: none; white-space: nowrap; }
       #dashboardPanelPerformance #hotColdChartSection { container-type: inline-size; }
+      #dashboardPanelPerformance #hotColdChartTitle { min-width: 0; white-space: nowrap; font-size: 14px !important; font-weight: 600 !important; line-height: 1.2 !important; }
       #dashboardPanelPerformance .serving-title-short { display: none; }
-      @container (max-width: 310px) {
+      @container (max-width: 340px) {
         #dashboardPanelPerformance .serving-title-full { display: none; }
-        #dashboardPanelPerformance .serving-title-short { display: inline; }
+        #dashboardPanelPerformance .serving-title-short { display: inline; font-size: var(--text-body-size); }
       }
 
       @media (min-width: 1024px)
@@ -623,7 +618,7 @@
           #transactionsTabList { padding: 0; }
         }
         #dashboardPanelOverview #executiveSummarySection { margin-bottom: 8px; }
-        #dashboardPanelOverview #executiveSummarySection { min-height: 100px; }
+        #dashboardPanelOverview #executiveSummarySection { min-height: 120px; }
         #dashboardPanelOverview .hf-kpi-card { min-height: 130px; }
         #dashboardPanelOverview #revenueChartSection { min-height: 0; margin: 0; overflow: hidden; display: flex; flex-direction: column; }
         #dashboardPanelOverview:not([hidden]) { display: grid; grid-template-rows: max-content auto auto auto; gap: 12px; }
@@ -644,7 +639,7 @@
         #dashboardPanelPerformance > div { min-height: 0; height: auto; margin: 0; }
         #dashboardPanelPerformance #performanceSnapshotSection { grid-column: 1 / -1; }
         #dashboardPanelPerformance #performanceSnapshotSection > .mb-2 { display: none; }
-        #dashboardPanelPerformance #productProfitabilitySection { grid-column: span 8; display: grid; grid-template-rows: max-content minmax(0, 1fr) max-content; align-content: stretch; align-self: stretch; gap: 6px; height: auto; max-height: none; }
+        #dashboardPanelPerformance #productProfitabilitySection { grid-column: span 9; display: grid; grid-template-rows: max-content minmax(0, 1fr) max-content; align-content: stretch; align-self: start; gap: 6px; height: auto; max-height: none; }
         #dashboardPanelPerformance #productProfitabilityWrapper { height: auto; min-height: 0; max-height: none; }
         #dashboardPanelPerformance .product-profitability-header { display: flex; min-width: 0; align-items: flex-start; justify-content: space-between; gap: 12px; }
         #dashboardPanelPerformance .product-profitability-action { flex: 0 0 auto; min-height: 28px; border: 1px solid var(--card-border); border-radius: 8px; padding: 4px 9px; background: var(--surface-1); color: var(--text-secondary); font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold); line-height: var(--text-caption-line); }
@@ -652,11 +647,11 @@
         #dashboardPanelPerformance .product-profitability-formula i { font-size: var(--type-chart-label-size); }
         #dashboardPanelPerformance #performanceSecondaryGrid { display: grid; grid-column: span 11; grid-template-columns: minmax(0, 1fr) minmax(312px, 1fr); gap: 10px; padding: 10px; align-items: start; min-height: auto; }
         
-        #dashboardPanelPerformance #categoryPerformanceSection { position: relative; min-width: 0; overflow: visible; border: 1px solid var(--card-border); border-radius: var(--radius-card); background: var(--surface-1); padding: 12px; grid-column: span 6; }
-        #dashboardPanelPerformance #hotColdChartSection { position: relative; min-width: 0; overflow: visible; border: 1px solid var(--card-border); border-radius: var(--radius-card); background: var(--surface-1); padding: 12px; grid-column: span 6; }
+        #dashboardPanelPerformance #categoryPerformanceSection { position: relative; min-width: 0; overflow: visible; border: 1px solid var(--card-border); border-radius: var(--radius-card); background: var(--surface-1); padding: 12px; }
+        #dashboardPanelPerformance #hotColdChartSection { position: relative; min-width: 0; overflow: visible; border: 1px solid var(--card-border); border-radius: var(--radius-card); background: var(--surface-1); padding: 12px; }
         #dashboardPanelPerformance #performanceDecisionRow { display: grid; height: 100%; min-height: 0; max-height: none; grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: stretch; }
         #dashboardPanelPerformance #performanceDecisionRow > section { min-width: 0; min-height: 0; height: 100%; margin: 0; }
-        #dashboardPanelPerformance #expenseChartSection { min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding: 10px; }
+        #dashboardPanelPerformance #expenseChartSection { min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding: 12px; }
         #dashboardPanelPerformance #expenseChartSection > .mb-2 { min-height: 40px; flex: 0 0 40px; margin-bottom: 15px; }
         #dashboardPanelPerformance #expenseChartTitle { color: var(--text-primary); font-size: var(--text-section-size) !important; font-weight: var(--font-weight-semibold) !important; line-height: var(--text-section-line) !important; }
         #dashboardPanelPerformance #expenseChartSection > .mb-2 p { margin-top: 0; color: var(--text-secondary); font-size: var(--text-caption-size); font-weight: var(--font-weight-normal); line-height: var(--text-caption-line); }
@@ -681,9 +676,9 @@
         #dashboardPanelPerformance #performanceInsightsTitle { flex: 0 0 auto; color: var(--text-primary); font-size: var(--text-section-size) !important; font-weight: var(--font-weight-semibold) !important; line-height: var(--text-section-line) !important; white-space: nowrap; }
         #dashboardPanelPerformance .performance-insights-header p { min-width: 0; margin: 0; color: var(--text-secondary); font-size: var(--text-caption-size); font-weight: var(--font-weight-normal); line-height: var(--text-caption-line); white-space: nowrap; }
         #dashboardPanelPerformance #performanceSignalGrid { display: grid; min-height: 0; height: 100%; flex: 1 1 auto; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); row-gap: 6px; column-gap: 8px; }
-        #dashboardPanelPerformance .performance-chart-shell { min-height: 100px; height: auto; max-height: none; }
+        #dashboardPanelPerformance .performance-chart-shell { min-height: 120px; height: auto; max-height: none; }
         #dashboardPanelPerformance #expenseWrapper { height: 100%; min-height: 0; max-height: none; }
-        #dashboardPanelPerformance .performance-chart-shell-primary { min-height: 130px; height: auto; max-height: none; }
+        #dashboardPanelPerformance .performance-chart-shell-primary { min-height: 150px; height: auto; max-height: none; }
         #dashboardPanelPerformance .performance-chart-shell > canvas { display: block; width: 100% !important; height: 100% !important; max-height: 100% !important; }
         #dashboardPanelPerformance #forecastSection { grid-column: auto; }
         #dashboardPanelPerformance #productConcentrationSection { display: contents; }
@@ -694,29 +689,29 @@
         #dashboardPanelPerformance .performance-signal-content { display: flex; width: 100%; min-width: 0; min-height: 0; height: 100%; flex-direction: column; align-self: stretch; }
         #dashboardPanelPerformance .performance-signal-top,
         #dashboardPanelPerformance .performance-signal-bottom { display: contents; }
-        #dashboardPanelPerformance .performance-signal-label { min-width: 0; width: 100%; margin: 0; color: rgb(100, 116, 139); font-size: 12px !important; font-weight: 500 !important; line-height: 16px !important; letter-spacing: 0; white-space: nowrap; }
-        #dashboardPanelPerformance #performanceSignalGrid .performance-signal-primary { min-width: 0; margin: 7px 0 0; font-size: 14px !important; font-weight: 600 !important; line-height: 16.8px !important; letter-spacing: -.01em; white-space: nowrap; }
-        #dashboardPanelPerformance .performance-signal-status { min-width: 0; margin: 7px 0 0; font-size: 12px !important; font-weight: 600 !important; line-height: 16px !important; white-space: nowrap; }
-        #dashboardPanelPerformance .performance-signal-meta { min-width: 0; margin: 7px 0 0; color: rgb(100, 116, 139); font-size: 12px !important; font-weight: 500 !important; line-height: 16px !important; white-space: normal; }
-        #dashboardPanelPerformance .performance-snapshot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 16px; }
-        #dashboardPanelPerformance .performance-insight-card { min-width: 0; min-height: 80px; padding: 8px; border: 1px solid var(--card-border); border-radius: var(--radius-card); background: var(--surface-1); box-shadow: var(--card-shadow); display: flex; flex-direction: column; justify-content: space-between; }
-        #dashboardPanelPerformance .performance-insight-label { color: rgb(100, 116, 139); font-size: 12px; font-weight: 600; letter-spacing: .05em; }
-        #dashboardPanelPerformance .performance-insight-name { margin-top: 8px; overflow: hidden; color: rgb(30, 41, 59); font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-        #dashboardPanelPerformance .performance-insight-value { margin-top: 4px; color: rgb(30, 41, 59); font-size: 14px; font-weight: 600; line-height: 16.8px; }
+        #dashboardPanelPerformance .performance-signal-label { min-width: 0; width: 100%; margin: 0; color: var(--text-muted); font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold); line-height: var(--text-caption-line); letter-spacing: 0; white-space: nowrap; }
+        #dashboardPanelPerformance #performanceSignalGrid .performance-signal-primary { min-width: 0; margin: 7px 0 0; font-size: var(--text-section-size); font-weight: var(--font-weight-bold); line-height: var(--text-section-line); letter-spacing: -.01em; white-space: nowrap; }
+        #dashboardPanelPerformance .performance-signal-status { min-width: 0; margin: 7px 0 0; font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold); line-height: var(--text-caption-line); white-space: nowrap; }
+        #dashboardPanelPerformance .performance-signal-meta { min-width: 0; margin: 7px 0 0; color: var(--text-muted); font-size: var(--text-caption-size); font-weight: var(--font-weight-medium); line-height: var(--text-caption-line); white-space: normal; }
+        #dashboardPanelPerformance .performance-snapshot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px; }
+        #dashboardPanelPerformance .performance-insight-card { min-width: 0; min-height: 80px; padding: 10px; border: 1px solid var(--card-border); border-radius: var(--radius-card); background: var(--surface-1); box-shadow: var(--card-shadow); display: flex; flex-direction: column; justify-content: space-between; }
+        #dashboardPanelPerformance .performance-insight-label { color: var(--text-muted); font-size: var(--type-chart-label-size); font-weight: var(--font-weight-bold); letter-spacing: .05em; }
+        #dashboardPanelPerformance .performance-insight-name { margin-top: 8px; overflow: hidden; color: var(--text-primary); font-size: var(--text-body-size); font-weight: var(--font-weight-bold); text-overflow: ellipsis; white-space: nowrap; }
+        #dashboardPanelPerformance .performance-insight-value { margin-top: 4px; color: var(--text-primary); font-size: var(--type-subtitle-size); font-weight: var(--font-weight-bold); line-height: var(--type-subtitle-line); }
 
         /* Phase 7B.3 — Row 1 KPI visual reconciliation */
         #dashboardPanelPerformance .performance-insight-card { padding: 15px 16px; gap: 5px; border: 1px solid var(--card-border); border-radius: 12px; background: var(--surface-1); box-shadow: 0 1px 3px rgba(28, 43, 90, .06); }
         #dashboardPanelPerformance .performance-kpi-header { display: flex; min-width: 0; align-items: flex-start; gap: 8px; margin-bottom: 0; }
         #dashboardPanelPerformance .performance-kpi-icon { display: inline-flex; width: 40px; height: 40px; flex: 0 0 40px; align-items: center; justify-content: center; border-radius: 10px; }
         #dashboardPanelPerformance .performance-kpi-icon > i { font-size: var(--icon-glyph-size); line-height: 1; }
-        #dashboardPanelPerformance .performance-kpi-label { min-width: 0; padding-top: 1px; color: rgb(100, 116, 139); font-size: 12px; font-weight: 600; line-height: 16px; letter-spacing: 0; text-transform: none; }
-        #dashboardPanelPerformance .performance-kpi-name { min-width: 0; margin-top: 0; margin-left: 48px; overflow: hidden; color: rgb(30, 41, 59); font-size: 14px; font-weight: 600; line-height: 16.8px; letter-spacing: -0.01em; text-overflow: ellipsis; white-space: nowrap; }
+        #dashboardPanelPerformance .performance-kpi-label { min-width: 0; padding-top: 1px; color: var(--text-muted); font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold); line-height: var(--text-caption-line); letter-spacing: 0; text-transform: none; }
+        #dashboardPanelPerformance .performance-kpi-name { margin-top: -21px; margin-left: 48px; overflow: hidden; color: var(--text-primary); font-size: var(--text-component-size); font-weight: var(--font-weight-bold); line-height: var(--text-component-line); letter-spacing: -0.01em; text-overflow: ellipsis; white-space: nowrap; }
         #dashboardPanelPerformance .performance-kpi-name--empty { visibility: hidden; }
-        #dashboardPanelPerformance .performance-kpi-value { margin-top: 2px; font-size: 16px; font-weight: 600; line-height: 19.2px; letter-spacing: -0.02em; }
-        #dashboardPanelPerformance .performance-kpi-description { margin-top: 1px; color: rgb(100, 116, 139); font-size: 12px; font-weight: 500; line-height: 16px; }
+        #dashboardPanelPerformance .performance-kpi-value { margin-top: 2px; font-size: var(--text-title-size); font-weight: var(--font-weight-bold); line-height: var(--text-title-line); letter-spacing: -0.02em; }
+        #dashboardPanelPerformance .performance-kpi-description { margin-top: 1px; color: var(--text-muted); font-size: var(--type-chart-label-size); font-weight: var(--font-weight-normal); line-height: var(--type-chart-label-line); }
         #dashboardPanelPerformance .performance-kpi-footer { display: flex; min-height: 20px; align-items: flex-end; margin-top: auto; padding-top: 4px; }
-        #dashboardPanelPerformance .performance-kpi-badge { display: inline-flex; min-height: 24px; max-width: 100%; align-items: center; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; line-height: 16px; white-space: nowrap; }
-        #dashboardPanelPerformance .performance-insight-meta { margin-top: 4px; color: rgb(100, 116, 139); font-size: 12px; line-height: 16px; }
+        #dashboardPanelPerformance .performance-kpi-badge { display: inline-flex; min-height: 24px; max-width: 100%; align-items: center; border-radius: 999px; padding: 4px 10px; font-size: var(--type-chart-label-size); font-weight: var(--font-weight-semibold); line-height: var(--type-chart-label-line); white-space: nowrap; }
+        #dashboardPanelPerformance .performance-insight-meta { margin-top: 4px; color: var(--text-muted); font-size: var(--type-chart-label-size); line-height: var(--type-chart-label-line); }
         #dashboardPanelPerformance .performance-kpi-icon { background: var(--bg-icon-dashboard); color: var(--fg-icon-dashboard); }
         #dashboardPanelPerformance .performance-kpi-value { color: var(--fg-icon-dashboard); }
         #dashboardPanelPerformance .performance-kpi-badge { background: var(--bg-icon-dashboard); color: var(--fg-icon-dashboard); }
@@ -777,6 +772,13 @@
           min-height: 30px;
           margin: 0 !important;
           align-items: flex-start !important;
+        }
+
+        #dashboardPanelPerformance #categoryPerformanceTitle,
+        #dashboardPanelPerformance #hotColdChartTitle {
+          font-size: var(--text-body-size);
+          font-weight: var(--font-weight-bold);
+          line-height: var(--text-body-line);
         }
 
         #dashboardPanelPerformance #categoryPerformanceSection > .mb-2 label {
@@ -887,7 +889,7 @@
           left: 12px;
           width: 43%;
           height: 150px;
-          min-height: 130px;
+          min-height: 150px;
           max-height: 150px;
           margin: 0 !important;
           overflow: hidden;
@@ -1068,6 +1070,11 @@
           background: var(--surface-1) !important;
         }
 
+        #dashboardPanelPerformance #categoryPerformanceTitle {
+          font-size: var(--text-caption-size);
+          line-height: var(--text-caption-line);
+        }
+
         #dashboardPanelPerformance #categoryPerformanceWrapper {
           top: 42px;
           left: 0;
@@ -1102,7 +1109,7 @@
           top: 44px;
           right: 10px;
           width: 50%;
-          min-height: 100px;
+          min-height: 120px;
           display: grid;
           grid-template-rows: repeat(4, minmax(0, 1fr));
           align-content: center;
@@ -1188,6 +1195,13 @@
         #dashboardPanelPerformance #categoryPerformanceSection,
         #dashboardPanelPerformance #hotColdChartSection {
           background-color: #ffffff !important;
+        }
+
+        /* Category Mix heading reduced for mockup density. */
+        #dashboardPanelPerformance #categoryPerformanceTitle {
+          font-size: var(--type-chart-label-size) !important;
+          font-weight: var(--font-weight-bold) !important;
+          line-height: var(--type-chart-label-line) !important;
         }
 
         /*
@@ -1316,6 +1330,13 @@
           margin-right: 4px !important;
         }
 
+        /* Phase 7B.3 — Category Mix leader-label fine reconciliation */
+
+        #dashboardPanelPerformance #categoryPerformanceTitle {
+          font-size: var(--type-chart-label-size) !important;
+          line-height: var(--type-chart-label-line) !important;
+        }
+
         #dashboardPanelPerformance #performanceSecondaryGrid #categoryPerformanceSection { overflow: visible !important; }
         #dashboardPanelPerformance #categoryPerformanceSection > .mb-2 { flex-wrap: nowrap; gap: 4px; }
         #dashboardPanelPerformance #categoryPerformanceSection .ui-custom-select { width: 90px; min-width: 90px; }
@@ -1325,7 +1346,7 @@
         #dashboardPanelPerformance #categoryPerformanceWrapper {
           top: 33px !important;
           height: 150px !important;
-          min-height: 130px !important;
+          min-height: 150px !important;
           max-height: 150px !important;
         }
 
@@ -1399,6 +1420,13 @@
         #dashboardPanelPerformance #categoryPerformanceSection {
           background: var(--surface-1) !important;
           background-color: var(--surface-1) !important;
+        }
+
+        /* Category Mix heading. */
+        #dashboardPanelPerformance #categoryPerformanceTitle {
+          font-size: var(--text-component-size) !important;
+          font-weight: var(--font-weight-bold) !important;
+          line-height: var(--text-component-line) !important;
         }
 
         /* Full-width detail grid below doughnut. */
@@ -1519,9 +1547,11 @@
           background-color: #ffffff !important;
         }
 
-        /* Row 2B inner cards take the shared grid row height */
+        /* Extend both Row 2B inner cards downward */
         #dashboardPanelPerformance #categoryPerformanceSection,
         #dashboardPanelPerformance #hotColdChartSection {
+          height: calc(100% + 14px) !important;
+          min-height: calc(100% + 14px) !important;
           align-self: stretch !important;
         }
 
@@ -1598,11 +1628,13 @@
 
         /*
          * Target bottom alignment:
-         * All three primary analytics cards share the grid row height.
+         * Product Profitability footer formula, NOT outer card bottom.
+         * Previous +14px extension was visibly too tall.
          */
         #dashboardPanelPerformance #categoryPerformanceSection,
         #dashboardPanelPerformance #hotColdChartSection {
-          min-height: 0 !important;
+          height: calc(100% + 6px) !important;
+          min-height: calc(100% + 6px) !important;
           align-self: stretch !important;
 
           background: #ffffff !important;
@@ -1729,12 +1761,13 @@
         }
 
         /*
-         * Row 2B cards take their height from the shared grid row.
-         * No fixed height, no transform: all three primary analytics
-         * cards share identical top and bottom boundaries.
+         * Row 2B bordered wrappers only.
+         * Frozen Category Mix internals remain untouched.
          */
         #dashboardPanelPerformance #categoryPerformanceSection,
         #dashboardPanelPerformance #hotColdChartSection {
+          height: calc(100% + 10px) !important;
+          min-height: calc(100% + 10px) !important;
           align-self: stretch !important;
         }
 
@@ -1774,24 +1807,74 @@
         }
 
         /* --------------------------------------------------
-           Performance Row 2B — cards align to the shared grid row.
-           No fixed height and no vertical transform: Product Profitability,
-           Category Mix and Serving Performance share identical boundaries.
+           Performance Row 2B
+
+           IMPORTANT:
+           +10px height is added UPWARD, not downward.
+
+           height +10px
+           translateY(-10px)
+
+           Therefore:
+           - top border moves upward 10px
+           - bottom returns to its original approved position
+           - Product Profitability footer alignment is restored
         -------------------------------------------------- */
         #dashboardPanelPerformance #categoryPerformanceSection,
         #dashboardPanelPerformance #hotColdChartSection {
+          height: calc(100% + 10px) !important;
+          min-height: calc(100% + 10px) !important;
+          transform: translateY(-10px) !important;
           align-self: stretch !important;
         }
 
         /*
-         * The Category Mix legend position is frozen relative to its card.
-         * The card itself no longer carries a vertical transform, so the
-         * legend keeps its approved offset inside the card.
+         * The Category Mix grid is frozen.
+         *
+         * Because its parent moves upward 10px, compensate its
+         * internal top position by +10px:
+         *
+         * previous approved top: 190px
+         * compensated top:     200px
+         *
+         * Net screen position remains unchanged.
+         *
+         * Doughnut/title/dropdown DO move upward with the wrapper,
+         * creating the requested breathing room above the grid.
          */
         #dashboardPanelPerformance #categoryMixLegend {
           top: 222px !important;
           left: 4px !important;
           right: 4px !important;
+        }
+
+        /* Phase 7B.3 — Row 2B final bottom alignment */
+
+        /*
+         * TOP POSITION IS APPROVED / FROZEN.
+         *
+         * Keep translateY(-10px) exactly as-is.
+         * Extend only the bottom edge by an additional 12px.
+         *
+         * Previous:
+         *   height = 100% + 10px
+         *
+         * Final:
+         *   height = 100% + 22px
+         *
+         * Net result:
+         * - top unchanged
+         * - chart/header unchanged
+         * - Category Mix grid screen position unchanged
+         * - bottom moves down 12px to align with
+         *   Product Profitability formula footer
+         */
+        #dashboardPanelPerformance #categoryPerformanceSection,
+        #dashboardPanelPerformance #hotColdChartSection {
+          height: calc(316px + 14px) !important;
+          min-height: calc(316px + 14px) !important;
+          transform: translateY(-10px) !important;
+          align-self: stretch !important;
         }
 
         #dashboardPanelPerformance #performanceSecondaryGrid #categoryPerformanceSection,
@@ -1812,6 +1895,13 @@
           width: 100% !important;
           justify-self: stretch !important;
           text-align: right !important;
+        }
+
+        #dashboardPanelPerformance #hotColdChartTitle {
+          color: var(--text-primary);
+          font-size: var(--text-component-size) !important;
+          font-weight: var(--font-weight-bold) !important;
+          line-height: var(--text-component-line) !important;
         }
 
 #dashboardPanelInsights:not([hidden]) { display: grid; grid-template-columns: minmax(0, 482fr) minmax(0, 619fr); gap: 14px; overflow: hidden; }
@@ -2076,8 +2166,6 @@
         #dashboardPanelPerformance:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         #dashboardPanelPerformance #performanceSnapshotSection,
         #dashboardPanelPerformance #productProfitabilitySection,
-        #dashboardPanelPerformance #categoryPerformanceSection,
-        #dashboardPanelPerformance #hotColdChartSection,
         #dashboardPanelPerformance #performanceSecondaryGrid { grid-column: 1 / -1; }
         #dashboardPanelPerformance #performanceSecondaryGrid { grid-template-columns: minmax(0, 1fr); }
         #dashboardPanelPerformance #performanceDecisionRow { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); }
@@ -2719,25 +2807,11 @@
       #appShell#appShell#appShell#appShell [role="tab"]:focus-visible { outline: 2px solid var(--focus) !important; outline-offset: -3px !important; }
       /* 560px chart + card padding; Business Mix needs two 312px tracks. */
       #dashboardPanelPerformance { container: performance-layout / inline-size; }
-      /* Six-across KPI row: 192px cards. The 40px icon plus 16px card padding
-         leaves only 110px for the label, which wraps "Top Revenue Product" and
-         "Total Gross Margin" onto a second line. Tighten the horizontal gutter
-         so both labels stay on one line and the name keeps its compact pull-up. */
-      @container performance-layout (min-width: 1200px) {
-        #dashboardPanelPerformance .performance-insight-card { padding: 15px 10px; }
-        #dashboardPanelPerformance .performance-kpi-header { gap: 4px; }
-        #dashboardPanelPerformance .performance-kpi-name { margin-left: 44px; }
-      }
       @media (min-width: 1024px) {
-      @container performance-layout (max-width: 1100px) {
+      @container performance-layout (max-width: 1256px) {
         #dashboardPanelPerformance #productProfitabilitySection,
-        #dashboardPanelPerformance #categoryPerformanceSection,
-        #dashboardPanelPerformance #hotColdChartSection,
         #dashboardPanelPerformance #performanceSecondaryGrid { grid-column: 1 / -1; }
         #dashboardPanelPerformance #productProfitabilityWrapper { height: 300px; min-height: 300px; }
-        /* Stacked mode: the Category Mix chart, labels and legend are absolutely
-           positioned, so the card keeps the accepted reserved height there. */
-        #dashboardPanelPerformance #categoryPerformanceSection { min-height: 330px !important; }
         #dashboardPanelPerformance #performanceSecondaryGrid { contain: none; height: auto; grid-template-columns: repeat(auto-fit, minmax(min(100%, 312px), 1fr)); }
       }
       }
@@ -3351,7 +3425,7 @@
       <div id="performanceSecondaryGrid">
       <section id="categoryPerformanceSection" class="analytics-surface min-w-0 rounded-xl border p-3" role="region" aria-labelledby="categoryPerformanceTitle">
         <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h2 id="categoryPerformanceTitle" class="text-sm font-bold performance-card-title">Category Mix</h2>
+          <h2 id="categoryPerformanceTitle" class="text-sm font-bold">Category Mix</h2>
           <div class="text-xs font-semibold ui-theme-secondary"><label for="performanceGrouping" class="sr-only">Category grouping</label><select id="performanceGrouping" class="rounded-lg border border-slate-200 bg-white px-2 py-1" onchange="activePerformanceGrouping=this.value; renderCategoryPerformanceChart(latestPerformanceAnalytics)"><option value="category">Category</option><option value="kind">Kind</option></select></div>
         </div>
         <p id="categoryPerformanceSummary" class="sr-only"></p>
@@ -3366,7 +3440,7 @@
 
       <section id="hotColdChartSection" class="analytics-surface min-w-0 rounded-xl border p-3" role="region" aria-labelledby="hotColdChartTitle">
         <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h2 id="hotColdChartTitle" class="text-sm font-bold performance-card-title"><span class="serving-title-full">Serving Type Performance</span><span class="serving-title-short">Serving Performance</span></h2>
+          <h2 id="hotColdChartTitle" class="text-sm font-bold"><span class="serving-title-full">Serving Type Performance</span><span class="serving-title-short">Serving Performance</span></h2>
           <button type="button" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold ui-theme-secondary" onclick="applyTransactionDrilldown('sales', '', 'Product distribution transactions')">View transactions</button>
         </div>
         <p id="hotColdChartSummary" class="sr-only"></p>
