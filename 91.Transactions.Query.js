@@ -168,7 +168,7 @@ function getTransactionsPeriodRows(range) {
     }
   }
 
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = requireNumlockProductionSpreadsheet();
   var canonicalData = getCanonicalTransactionData(ss);
   var lifecycleRecords = filterTransactionsByDateRange(canonicalData.lifecycleRecords || [], range);
   var lifecycleSales = [];
