@@ -1975,6 +1975,12 @@
         #dashboardPanelInsights #businessMaturityCard .business-maturity-indicator { display: flex; grid-column: 2; grid-row: 1; align-items: center; }
         #dashboardPanelInsights #businessMaturityCard .business-maturity-indicator .insights-status-badge { font-size: var(--text-caption-size); }
         #dashboardPanelInsights #businessMaturityCard .business-maturity-status { grid-column: 2; grid-row: 2; margin-top: 2px; font-size: var(--text-caption-size); font-weight: var(--font-weight-medium); line-height: var(--text-caption-line); }
+        #dashboardPanelInsights #businessMaturityCard .nm-maturity-timeline { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; width: 100%; margin-top: 16px; }
+        #dashboardPanelInsights #businessMaturityCard .nm-maturity-stage { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-width: 0; text-align: center; }
+        #dashboardPanelInsights #businessMaturityCard .nm-maturity-track { position: absolute; left: 12.5%; right: 12.5%; top: 13px; height: 2px; background: #D8D3C9; z-index: 0; overflow: hidden; }
+        #dashboardPanelInsights #businessMaturityCard .nm-maturity-fill { display: block; height: 100%; background: #1B2B50; }
+        #dashboardPanelInsights #businessMaturityCard .nm-maturity-stage-label { display: block; margin-top: 8px; font-size: 12px; font-weight: 600; color: #475569; line-height: 1.4; }
+        #dashboardPanelInsights #businessMaturityCard .nm-maturity-range-label { display: block; margin-top: 2px; font-size: 10px; font-weight: 400; color: #64748B; line-height: 1.4; }
         #dashboardPanelInsights #recommendationsSection,
         #dashboardPanelInsights #actionRoadmapCard { margin: 0; padding: 12px 16px; border: 1px solid var(--card-border); border-radius: var(--radius-card); background: var(--surface-1); }
         #dashboardPanelInsights #recommendationContainer { position: relative; display: grid; min-height: 0; align-content: space-between; overflow: hidden; }

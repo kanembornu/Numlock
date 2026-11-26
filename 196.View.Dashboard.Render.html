@@ -2098,6 +2098,28 @@
             ? "bg-amber-100 text-amber-700"
             : "bg-red-100 text-red-700";
 
+        const maturityStages = [
+          { number: 1, label: "Startup", range: "(0-25)" },
+          { number: 2, label: "Developing", range: "(26-50)" },
+          { number: 3, label: "Stable", range: "(51-75)" },
+          { number: 4, label: "Advanced", range: "(76-100)" }
+        ];
+
+        const score = Number(res.businessMaturity.score);
+        const progressPercent = Number.isFinite(score)
+          ? Math.min(100, Math.max(0, score))
+          : 0;
+
+        const stageNodes = maturityStages.map(function(stage)
+        {
+          return `
+          <div class="nm-maturity-stage">
+            <span class="nm-maturity-stage-label">${stage.label}</span>
+            <span class="nm-maturity-range-label">${stage.range}</span>
+            <div class="nm-maturity-node flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F97316] text-[10px] font-bold text-white">${stage.number}</div>
+          </div>`;
+        }).join("");
+
         document.getElementById( "businessMaturityCard" ).innerHTML = `
         <div class="flex items-start gap-4">
           <span class="insights-card-icon" aria-hidden="true"><i class="fas fa-chart-line"></i></span>
@@ -2105,36 +2127,12 @@
             <div class="business-maturity-title text-slate-900">Business Maturity</div>
             <div class="business-maturity-summary"><div class="business-maturity-score text-3xl font-bold ${maturityColor}">${res.businessMaturity.score}</div>
             <div class="business-maturity-indicator"><span class="insights-status-badge ${maturityBadgeClass}">${res.businessMaturity.level}</span></div><div class="business-maturity-status text-slate-600">${res.businessMaturity.description}</div></div>
-            <!-- Business Maturity Timeline (approved design) -->
-<div class="business-maturity-scale relative mt-5 grid grid-cols-4 gap-2">
-  <!-- Neutral progress track -->
-<div class="progress-track absolute left-[12.5%] right-[12.5%] top-[14px] h-2 bg-[#D8D3C9] z-0"></div>
-
-  <!-- Dynamic progress fill -->
-<div class="progress-fill absolute left-[12.5%] top-[14px] h-2 bg-[#1B2B50] z-0" style="width: ${75 * res.businessMaturity.score / 100}%;"></div>
-
-  <!-- Four orange circular nodes with white numerals and aligned stage/range labels -->
-<div class="flex flex-col items-center">
-  <!-- Node 1: Startup (0-25) -->
-<div class="action-roadmap-node flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F97316] text-[10px] font-bold text-white">1</div>
-<div class="stage-label text-[12px] font-semibold text-[#475569]">Startup</div>
-<div class="range-label text-[10px] fill-[#64748B]">(0-25)</div>
-</div>
-<!-- Node 2: Developing (26-50) -->
-<div class="action-roadmap-node flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F97316] text-[10px] font-bold text-white">2</div>
-<div class="stage-label text-[12px] font-semibold text-[#475569]">Developing</div>
-<div class="range-label text-[10px] fill-[#64748B]">(26-50)</div>
-</div>
-<!-- Node 3: Stable (51-75) -->
-<div class="action-roadmap-node flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F97316] text-[10px] font-bold text-white">3</div>
-<div class="stage-label text-[12px] font-semibold text-[#475569]">Stable</div>
-<div class="range-label text-[10px] fill-[#64748B]">(51-75)</div>
-</div>
-<!-- Node 4: Advanced (76-100) -->
-<div class="action-roadmap-node flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F97316] text-[10px] font-bold text-white">4</div>
-<div class="stage-label text-[12px] font-semibold text-[#475569]">Advanced</div>
-<div class="range-label text-[10px] fill-[#64748B]">(76-100)</div>
-</div>
+            <!-- Business Maturity Timeline -->
+<div class="nm-maturity-timeline">
+  <div class="nm-maturity-track">
+    <div class="nm-maturity-fill" style="width: ${progressPercent}%"></div>
+  </div>
+  ${stageNodes}
 </div>
           </div>
         </div>`;
