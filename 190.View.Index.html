@@ -582,7 +582,7 @@
       #dashboardPanelPerformance #categoryPerformanceSection .ui-custom-select-listbox { left: auto; right: 0; }
       #dashboardPanelPerformance #categoryPerformanceSection { position: relative; min-width: 0; overflow: visible; }
       
-      #dashboardPanelPerformance #categoryPerformanceSection canvas { transform: translateY(10px); }
+      #dashboardPanelPerformance #categoryPerformanceSection canvas { transform: translateY(20px); }
 #dashboardPanelPerformance #categoryMixDataLabels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; padding: 6px 4px; color: var(--text-muted); text-align: center; font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold); line-height: var(--text-caption-line); }
       #dashboardPanelPerformance #categoryMixDataLabels span { overflow-wrap: anywhere; }
       #dashboardPanelPerformance #categoryMixDataLabels.category-mix-side-labels { position: absolute; left: 4px; right: 4px; width: auto; min-height: 0; padding: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; column-gap: var(--category-mix-label-gap); row-gap: 12px; overflow: visible; }
@@ -727,7 +727,7 @@
         #dashboardPanelPerformance .performance-kpi-badge--green { background: #D1FAE5; color: #065F46; }
         #dashboardPanelPerformance .performance-kpi-badge--red { background: #FEE2E2; color: #991B1B; }
         #dashboardPanelPerformance .performance-kpi-badge--neutral { background: #F1F5F9; color: #475569; }
-        #dashboardPanelPerformance .category-mix-center { position: absolute; top: 50%; left: 50%; width: 112px; transform: translate(-50%, -50%); color: var(--text-primary); text-align: center; pointer-events: none; }
+        #dashboardPanelPerformance .category-mix-center { position: absolute; top: 50%; left: 50%; width: 112px; transform: translate(-50%, -50%) translateY(20px); color: var(--text-primary); text-align: center; pointer-events: none; }
         #dashboardPanelPerformance .performance-detail-list { display: grid; gap: 6px; margin-top: 10px; }
         #dashboardPanelPerformance .performance-detail-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; color: var(--text-secondary); font-size: var(--type-chart-label-size); }
         #dashboardPanelPerformance .performance-detail-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 999px; }
@@ -1837,7 +1837,7 @@
          * creating the requested breathing room above the grid.
          */
         #dashboardPanelPerformance #categoryMixLegend {
-          top: 219px !important;
+          top: 209px !important;
           left: 4px !important;
           right: 4px !important;
         }
