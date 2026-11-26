@@ -2114,9 +2114,9 @@
         {
           return `
           <div class="nm-maturity-stage">
+            <div class="nm-maturity-node nm-maturity-number rounded-full bg-[#F97316] text-white font-bold text-center p-0">${stage.number}</div>
             <span class="nm-maturity-stage-label">${stage.label}</span>
             <span class="nm-maturity-range-label">${stage.range}</span>
-            <div class="nm-maturity-node flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F97316] text-[10px] font-bold text-white">${stage.number}</div>
           </div>`;
         }).join("");
 
