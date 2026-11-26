@@ -581,7 +581,9 @@
       #dashboardPanelPerformance #categoryMixLegend .performance-detail-row > span:nth-child(2) { text-align: center !important; white-space: nowrap !important; }
       #dashboardPanelPerformance #categoryPerformanceSection .ui-custom-select-listbox { left: auto; right: 0; }
       #dashboardPanelPerformance #categoryPerformanceSection { position: relative; min-width: 0; overflow: visible; }
-      #dashboardPanelPerformance #categoryMixDataLabels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; padding: 6px 4px; color: var(--text-muted); text-align: center; font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold); line-height: var(--text-caption-line); }
+      
+      #dashboardPanelPerformance #categoryPerformanceSection canvas { transform: translateY(10px); }
+#dashboardPanelPerformance #categoryMixDataLabels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; padding: 6px 4px; color: var(--text-muted); text-align: center; font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold); line-height: var(--text-caption-line); }
       #dashboardPanelPerformance #categoryMixDataLabels span { overflow-wrap: anywhere; }
       #dashboardPanelPerformance #categoryMixDataLabels.category-mix-side-labels { position: absolute; left: 4px; right: 4px; width: auto; min-height: 0; padding: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; column-gap: var(--category-mix-label-gap); row-gap: 12px; overflow: visible; }
       #dashboardPanelPerformance #categoryMixDataLabels.category-mix-side-labels > span > span { display: block; white-space: nowrap; }
@@ -735,6 +737,22 @@
         #dashboardPanelPerformance .hot-cold-card-grid { display: grid; height: auto !important; min-height: auto !important; max-height: none !important; flex: 0 0 auto !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
         #dashboardPanelPerformance .hot-cold-card { box-sizing: border-box; display: flex; height: 100%; min-width: 0; min-height: 0; flex-direction: column; border: 1px solid var(--card-border); border-radius: 8px; background: var(--surface-1); }
         #dashboardPanelPerformance .hot-cold-card .hot-cold-label { display: flex; min-height: 30px; align-items: center; padding: 0 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold); line-height: var(--text-caption-line); }
+
+/* Serving Performance hot/cold subcard headers */
+#dashboardPanelPerformance .hot-cold-card:nth-child(1) .hot-cold-label {
+  background: #F97316 !important;
+  color: #FFFFFF !important;
+  text-align: center !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#dashboardPanelPerformance .hot-cold-card:nth-child(2) .hot-cold-label {
+  background: #1B2B50 !important;
+  color: #FFFFFF !important;
+  text-align: center !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
         #dashboardPanelPerformance .serving-type-card-body { display: grid; min-height: 0; flex: 1 1 auto; grid-template-rows: minmax(0, 1fr) 6px; row-gap: 12px; padding: 4px 10px 12px; }
         #dashboardPanelPerformance .serving-type-card-metrics { display: grid; height: 100%; min-height: 0; grid-template-rows: repeat(3, auto); align-content: space-between; row-gap: 8px; }
         #dashboardPanelPerformance .serving-type-metric { display: grid; min-width: 0; row-gap: 1px; }
@@ -756,7 +774,8 @@
         #dashboardPanelPerformance .serving-comparison-item + .serving-comparison-item { border-left: 1px solid var(--border-subtle); }
         #dashboardPanelPerformance .serving-comparison-label { color: var(--text-muted); font-size: var(--type-chart-label-size); font-weight: var(--font-weight-medium); line-height: var(--type-chart-label-line); }
         #dashboardPanelPerformance .serving-comparison-result { display: flex; min-width: 0; align-items: baseline; justify-content: space-between; gap: 8px; }
-        #dashboardPanelPerformance .serving-comparison-leader { overflow: hidden; color: var(--text-primary); font-size: var(--text-body-size); font-weight: var(--font-weight-semibold); line-height: var(--text-body-line); text-overflow: ellipsis; white-space: nowrap; }
+        #dashboardPanelPerformance .serving-comparison-leader { overflow: hidden; color: var(--text-primary); font-size: var(--text-body-size); font-weight: var(--font-weight-semibold); line-height: var(--text-body-line); text-overflow: ellipsis; white-space: nowrap; min-height: 56px; }
+        #dashboardPanelPerformance .serving-comparison-result { display: flex; min-width: 0; align-items: baseline; justify-content: space-between; gap: 8px; min-height: 56px; padding-top: 10px; padding-bottom: 10px; }
         #dashboardPanelPerformance .serving-comparison-value { flex: 0 0 auto; color: var(--success); font-size: var(--type-chart-label-size); font-weight: var(--font-weight-medium); line-height: var(--type-chart-label-line); text-align: right; white-space: nowrap; }
                 /* Phase 7B.3 — Row 2B clean reconciliation */
 
@@ -1818,7 +1837,7 @@
          * creating the requested breathing room above the grid.
          */
         #dashboardPanelPerformance #categoryMixLegend {
-          top: 222px !important;
+          top: 219px !important;
           left: 4px !important;
           right: 4px !important;
         }
