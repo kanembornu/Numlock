@@ -2772,6 +2772,19 @@
         #dashboardPanelPerformance #performanceSecondaryGrid { contain: none; height: auto; grid-template-columns: repeat(auto-fit, minmax(min(100%, 312px), 1fr)); }
         #dashboardPanelPerformance #performanceDecisionRow { grid-template-columns: minmax(0, 1fr); }
       }
+      /*
+       * Side-by-side three-card row: use only the viewport space that is
+       * genuinely spare below the panel, keeping 12px bottom padding and
+       * never creating scroll. 775px = measured panel bottom (1111px at the
+       * 348px floor) + 12px padding - 348px floor. Capped at +18px so the
+       * cards do not over-stretch on very tall viewports.
+       */
+      @container performance-layout (min-width: 1101px) {
+        #dashboardPanelPerformance #categoryPerformanceSection,
+        #dashboardPanelPerformance #hotColdChartSection {
+          min-height: clamp(348px, calc(100dvh - 775px), 366px) !important;
+        }
+      }
       }
       /* Keep every transaction control reachable without page-wide clipping. */
       #transactionsTableScroll td.transaction-id-cell { overflow-wrap: anywhere; white-space: normal; }
