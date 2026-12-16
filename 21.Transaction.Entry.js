@@ -116,10 +116,25 @@ function persistCanonicalEntry_(ss, specification, services) {
       throw canonicalEntryError("WRITE_FAILED", "The transaction audit record could not be verified.", null);
     }
   } catch (error) {
+    // Compensation must never mask the original write error, and an unresolved residual row must be
+    // reported instead of implied clean: a blocked delete leaves durable state behind.
+    var auditRowNumber = null, businessRowNumber = null, auditResidual = false, businessResidual = false;
     if (logRowNumber !== null && String(logs.getRange(logRowNumber, 1).getValue()) === String(logValues[0])) {
-      logs.deleteRow(logRowNumber);
+      auditRowNumber = logRowNumber;
+      try { logs.deleteRow(logRowNumber); } catch (cleanupError) { auditResidual = true; }
     }
-    if (String(sheet.getRange(rowNumber, 1).getValue()) === String(specification.id)) sheet.deleteRow(rowNumber);
+    if (String(sheet.getRange(rowNumber, 1).getValue()) === String(specification.id)) {
+      businessRowNumber = rowNumber;
+      try { sheet.deleteRow(rowNumber); } catch (cleanupError) { businessResidual = true; }
+    }
+    error.compensation = {
+      status: auditResidual || businessResidual ? "RECOVERY_REQUIRED" : "ROLLED_BACK",
+      originalMessage: error && error.message ? error.message : "",
+      recordId: specification.id,
+      sheetName: specification.sheetName,
+      businessResidual: businessResidual,
+      auditResidual: auditResidual
+    };
     throw error;
   }
 }

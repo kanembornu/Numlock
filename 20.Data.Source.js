@@ -486,11 +486,23 @@ function canonicalEntryError(code, message, field) {
 }
 
 function canonicalEntryFailure(error) {
-  return { success: false, error: {
+  var failure = { success: false, error: {
     code: error && error.entryCode ? error.entryCode : "WRITE_FAILED",
     message: error && error.entryCode ? error.message : "Transaction could not be completed.",
     field: error && error.entryField ? error.entryField : null
   } };
+  // Unresolved compensation residual must surface to the caller, never be implied clean.
+  if (error && error.compensation) {
+    failure.error.reconciliation = {
+      status: error.compensation.status,
+      originalMessage: error.compensation.originalMessage,
+      recordId: error.compensation.recordId,
+      sheetName: error.compensation.sheetName,
+      businessResidual: error.compensation.businessResidual,
+      auditResidual: error.compensation.auditResidual
+    };
+  }
+  return failure;
 }
 
 function generateCanonicalEntryId(prefix, timestamp, uuidFactory, exists) {
