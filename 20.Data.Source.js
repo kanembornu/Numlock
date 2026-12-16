@@ -130,6 +130,132 @@ function getPriceMap(ss, referenceDate) {
   return map;
 }
 
+// Order-line copies carry business facts in tabsal. The recognized-sales
+// projection remains responsible for recognition, reversals and period totals.
+var CANONICAL_OPERATIONAL_SALE_SOURCE = "CANONICAL_ORDER_LINE";
+
+function canonicalOperationalSaleRow_(line, date, timestamp, actor) {
+  return ["SAL-ORDERLINE-" + line.OrderLineID, date, line.ProductID, line.Tipe,
+    line.Qty, line.UnitHppSnapshot, line.SellingPriceSnapshot,
+    CANONICAL_OPERATIONAL_SALE_SOURCE, true, timestamp, actor, "", "", line.OrderID, 2];
+}
+
+// One context cell per canonical order line. Only the first line of an order
+// carries the order header (the reader rejects a second header for one
+// OrderID). Date cells are tagged so they round-trip through JSON.
+function canonicalSaleReadContext_(line, orderRow) {
+  var context = { version: 1, ProductVariantID: line.ProductVariantID,
+    RecipeVersionID: line.RecipeVersionID, LineTotal: line.LineTotal, LineHpp: line.LineHpp };
+  if (orderRow) {
+    var order = {};
+    TRANSACTION_PRODUCTION_CONTRACT.ORDERS.HEADERS.forEach(function(field) {
+      if (field !== "OrderID") order[field] = orderRow[field];
+    });
+    context.order = order;
+  }
+  return context;
+}
+
+function canonicalOperationalSaleRows_(lines, orderRow, date, timestamp, actor, schema) {
+  return lines.map(function(line, index) {
+    var row = canonicalOperationalSaleRow_(line, date, timestamp, actor);
+    if (!schema || schema.context !== true) return row;
+    return row.concat([canonicalReadContextJson_(
+      canonicalSaleReadContext_(line, index === 0 ? orderRow : null))]);
+  });
+}
+
+function inspectCanonicalOrderLineRows_(ss, expectedRows, missing, conflicts) {
+  var schema = canonicalTransactionSchema_(ss.getSheetByName("tabsal"), "SALES");
+  var rows = readCanonicalTable(ss, "tabsal", schema.headers);
+  var byId = Object.create(null), present = false;
+  rows.forEach(function(row) {
+    var id = row.ID_Trx;
+    if (!byId[id]) byId[id] = [];
+    byId[id].push(row);
+  });
+  expectedRows.forEach(function(values) {
+    if (values.length !== schema.headers.length) throw new Error("CANONICAL_SALE_SCHEMA_MISMATCH");
+    var matches = byId[values[0]];
+    if (!matches) { missing.push("CANONICAL_SALE_MISSING:" + values[0]); return; }
+    present = true;
+    if (matches.length !== 1 || !canonicalEntryRowMatches(
+      schema.headers.map(function(header) { return matches[0][header]; }), values
+    )) conflicts.push("CANONICAL_SALE_MISMATCH:" + values[0]);
+  });
+  return present;
+}
+
+// Explicit materialized layout. Current-width production and historical
+// fixtures keep their established reader and writer contracts.
+function hasCanonicalReadContext_(ss, name, baseHeaders, contextHeader) {
+  var sheet = ss.getSheetByName(name);
+  if (!sheet || typeof sheet.getLastColumn !== "function" ||
+      sheet.getLastColumn() !== baseHeaders.length + 1) return false;
+  var headers = sheet.getRange(1, 1, 1, baseHeaders.length + 1).getValues()[0];
+  if (String(headers[baseHeaders.length]).trim() !== contextHeader) return false;
+  requireCanonicalHeaders(sheet, baseHeaders.concat([contextHeader]));
+  return true;
+}
+
+function canonicalReadContext_(cell) {
+  var value = JSON.parse(cell, function(key, item) {
+    if (item && typeof item === "object" && !Array.isArray(item) &&
+        Object.keys(item).length === 1 && Number.isSafeInteger(item.dateMillis)) {
+      return new Date(item.dateMillis);
+    }
+    return item;
+  });
+  if (!value || value.version !== 1) throw new Error("CANONICAL_READER_CONTEXT_VERSION");
+  return value;
+}
+
+function canonicalReadFields_(target, context, headers) {
+  headers.forEach(function(field) {
+    if (!Object.prototype.hasOwnProperty.call(context, field)) throw new Error("CANONICAL_READER_CONTEXT_MISSING:" + field);
+    target[field] = context[field];
+  });
+  return target;
+}
+
+function readCanonicalOrderFacts_(sales) {
+  var orders = Object.create(null), lineIds = Object.create(null), lines = [], totals = Object.create(null);
+  var orderFields = TRANSACTION_PRODUCTION_CONTRACT.ORDERS.HEADERS.filter(function(field) { return field !== "OrderID"; });
+  sales.forEach(function(row) {
+    if (row.Source !== CANONICAL_OPERATIONAL_SALE_SOURCE) return;
+    var id = String(row.OrderID || ""), prefix = "SAL-ORDERLINE-";
+    var storedID = String(row.ID_Trx || ""), lineID = storedID.slice(prefix.length);
+    if (!id || storedID.indexOf(prefix) !== 0 || !lineID || lineIds[lineID]) throw new Error("CANONICAL_SALES_IDENTITY_CONFLICT");
+    var context = canonicalReadContext_(row.SaleReadContext);
+    var line = canonicalReadFields_({ OrderLineID: lineID, OrderID: id, ProductID: row.ID_Prod,
+      Tipe: row.Tipe, Qty: row.Qty, SellingPriceSnapshot: row.HJ, UnitHppSnapshot: row.HPP },
+      context, ["ProductVariantID", "RecipeVersionID", "LineTotal", "LineHpp"]);
+    if (![line.Qty, line.SellingPriceSnapshot, line.UnitHppSnapshot, line.LineTotal, line.LineHpp].every(Number.isFinite) ||
+        line.Qty <= 0 || line.LineTotal !== line.Qty * line.SellingPriceSnapshot ||
+        Math.abs(line.LineHpp - line.Qty * line.UnitHppSnapshot) > 1e-8) {
+      throw new Error("CANONICAL_SALES_AMOUNT_CONFLICT:" + lineID);
+    }
+    if (context.order) {
+      if (orders[id]) throw new Error("CANONICAL_SALES_ORDER_DUPLICATE:" + id);
+      orders[id] = canonicalReadFields_({ OrderID: id }, context.order, orderFields);
+    }
+    var money = totals[id] || (totals[id] = { amount: 0, hpp: 0 });
+    money.amount += line.LineTotal;
+    money.hpp += line.LineHpp;
+    lines.push(line);
+    lineIds[lineID] = true;
+  });
+  var orderIds = Object.keys(totals);
+  orderIds.forEach(function(id) {
+    if (!orders[id] || Math.abs(orders[id].OrderTotal - totals[id].amount) > 1e-8 ||
+        Math.abs(orders[id].HppTotalSnapshot - totals[id].hpp) > 1e-8) throw new Error("CANONICAL_SALES_ORDER_CONFLICT:" + id);
+  });
+  sales.forEach(function(row) {
+    if (row.OrderID && !orders[row.OrderID]) throw new Error("CANONICAL_SALES_ORDER_MISSING:" + row.OrderID);
+  });
+  return { Orders: orderIds.map(function(id) { return orders[id]; }), OrderLines: lines };
+}
+
 function buildCanonicalTransactionData(source) {
   var products = buildCanonicalMasterMap(source.products, "ID_Prod", "Products");
   var expenseItems = buildCanonicalMasterMap(source.expenseItems, "ID_Ops", "ExpenseItems");
@@ -139,6 +265,7 @@ function buildCanonicalTransactionData(source) {
     unresolvedProducts: [], unresolvedExpenseItems: [] };
 
   source.sales.forEach(function(row) {
+    if (row.Source === CANONICAL_OPERATIONAL_SALE_SOURCE) return;
     var active = isCanonicalActive(row.IsActive);
     if (!active) quality.inactiveLedgerRows++;
     var date = canonicalDate(row.Tanggal);
@@ -174,6 +301,7 @@ function buildCanonicalTransactionData(source) {
   });
 
   source.expenses.forEach(function(row) {
+    if (row.Source === CANONICAL_PURCHASE_SOURCE) return;
     var active = isCanonicalActive(row.IsActive);
     if (!active) quality.inactiveLedgerRows++;
     var date = canonicalDate(row.Tanggal);
@@ -267,6 +395,89 @@ var CANONICAL_ENTRY = Object.freeze({
   LOG_HEADERS: Object.freeze(["ID_Log", "Timestamp", "Level", "Module", "Action", "RecordID", "User", "Message", "Metadata"])
 });
 
+var CANONICAL_OPERATIONAL_SALE_HEADERS = Object.freeze(
+  CANONICAL_ENTRY.SALES_HEADERS.concat(["OrderID", "SchemaVersion"]));
+
+var CANONICAL_PURCHASE_SOURCE = "CANONICAL_PURCHASE_EVENT";
+var CANONICAL_PURCHASE_HEADERS = Object.freeze(
+  CANONICAL_ENTRY.EXPENSE_HEADERS.concat(["TransactionType", "SchemaVersion"]));
+
+// ---------------------------------------------------------------------------
+// One authoritative transaction schema contract (F3). tabsal and tabops each
+// recognize exactly three ordered layouts: the legacy prefix, the established
+// operational width and the materialized canonical width that carries the
+// read context in the trailing column. Every writer, reader, migration and
+// recovery helper resolves the layout through this contract; anything else is
+// unsupported and refuses before any business write.
+// ---------------------------------------------------------------------------
+var CANONICAL_READ_CONTEXT = Object.freeze({
+  SALES: "SaleReadContext",
+  PURCHASE: "PurchaseReadContext"
+});
+
+var CANONICAL_SALES_MATERIALIZED_HEADERS = Object.freeze(
+  CANONICAL_OPERATIONAL_SALE_HEADERS.concat([CANONICAL_READ_CONTEXT.SALES]));
+
+var CANONICAL_PURCHASE_MATERIALIZED_HEADERS = Object.freeze(
+  CANONICAL_PURCHASE_HEADERS.concat([CANONICAL_READ_CONTEXT.PURCHASE]));
+
+var CANONICAL_TRANSACTION_SCHEMA_CONTRACT = Object.freeze({
+  SALES: Object.freeze([
+    Object.freeze({ kind: "SALES", name: "SALES_LEGACY", context: false,
+      headers: CANONICAL_ENTRY.SALES_HEADERS }),
+    Object.freeze({ kind: "SALES", name: "SALES_OPERATIONAL", context: false,
+      headers: CANONICAL_OPERATIONAL_SALE_HEADERS }),
+    Object.freeze({ kind: "SALES", name: "SALES_MATERIALIZED", context: true,
+      headers: CANONICAL_SALES_MATERIALIZED_HEADERS })
+  ]),
+  PURCHASE: Object.freeze([
+    Object.freeze({ kind: "PURCHASE", name: "PURCHASE_LEGACY", context: false,
+      headers: CANONICAL_ENTRY.EXPENSE_HEADERS }),
+    Object.freeze({ kind: "PURCHASE", name: "PURCHASE_OPERATIONAL", context: false,
+      headers: CANONICAL_PURCHASE_HEADERS }),
+    Object.freeze({ kind: "PURCHASE", name: "PURCHASE_MATERIALIZED", context: true,
+      headers: CANONICAL_PURCHASE_MATERIALIZED_HEADERS })
+  ])
+});
+
+function canonicalTransactionSchemaUnsupported_() {
+  return canonicalEntryError("WRITE_FAILED",
+    "The canonical sheet schema does not match the verified contract.", null);
+}
+
+// Exact, ordered, duplicate-free match against the recognized contract. Width
+// alone is never sufficient.
+function canonicalTransactionSchema_(sheet, kind) {
+  var candidates = CANONICAL_TRANSACTION_SCHEMA_CONTRACT[kind];
+  if (!candidates || !sheet || typeof sheet.getLastColumn !== "function") {
+    throw canonicalTransactionSchemaUnsupported_();
+  }
+  var width = sheet.getLastColumn();
+  for (var index = 0; index < candidates.length; index++) {
+    if (candidates[index].headers.length !== width) continue;
+    var actual = sheet.getRange(1, 1, 1, width).getValues()[0].map(function(value) {
+      return String(value).trim();
+    });
+    if (JSON.stringify(actual) === JSON.stringify(candidates[index].headers)) {
+      return candidates[index];
+    }
+  }
+  throw canonicalTransactionSchemaUnsupported_();
+}
+
+function canonicalTransactionSchemaOrNull_(sheet, kind) {
+  try { return canonicalTransactionSchema_(sheet, kind); }
+  catch (error) { return null; }
+}
+
+// Version-1 JSON text for the trailing context cell. Date values keep their
+// instant through the tagged millisecond object the readers restore.
+function canonicalReadContextJson_(context) {
+  return JSON.stringify(context, function(key, value) {
+    return this[key] instanceof Date ? { dateMillis: this[key].getTime() } : value;
+  });
+}
+
 function canonicalEntryError(code, message, field) {
   var error = new Error(message);
   error.entryCode = code;
@@ -307,6 +518,54 @@ function requireCanonicalHeaders(sheet, expected) {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
     throw canonicalEntryError("WRITE_FAILED", "The canonical sheet schema does not match the verified contract.", null);
   }
+}
+
+// Older local stores have the legacy prefix. Current stores carry the
+// already-established two trailing fields. The materialized canonical stores
+// add the read-context column. All three must match exactly; the recognized
+// contract is returned so writers emit the matching row width.
+function requireCanonicalTransactionHeaders_(sheet, legacyHeaders) {
+  var kind = legacyHeaders === CANONICAL_ENTRY.SALES_HEADERS ? "SALES" : "PURCHASE";
+  return canonicalTransactionSchema_(sheet, kind).headers;
+}
+
+// Row width for a direct canonical append: the legacy prefix is extended with
+// the established trailing fields and, on the materialized contract, the read
+// context. No row is ever truncated; an unpopulated context stays blank and
+// only order/purchase writers supply it.
+function canonicalEntryWriteValues_(schema, values) {
+  var row = values.slice();
+  var legacyWidth = schema.kind === "SALES"
+    ? CANONICAL_ENTRY.SALES_HEADERS.length : CANONICAL_ENTRY.EXPENSE_HEADERS.length;
+  if (row.length === legacyWidth &&
+      (schema.name === "SALES_OPERATIONAL" || schema.name === "PURCHASE_OPERATIONAL")) {
+    row = row.concat(schema.kind === "SALES" ? ["", 2] : ["EXPENSE", 2]);
+  }
+  if (schema.context === true && row.length === schema.headers.length - 1) row.push("");
+  return row;
+}
+
+// Data-row coordinate of the next appended PurchaseEvents row, frozen into the
+// canonical purchase context so historical correction plans can address the
+// physical row. Read-only; never a write target for canonical readers.
+function purchaseCanonicalSourceRowIndex_(ss) {
+  var sheet = ss.getSheetByName("PurchaseEvents");
+  var lastRow = sheet && typeof sheet.getLastRow === "function" ? sheet.getLastRow() : 0;
+  if (!(lastRow >= 1)) throw canonicalEntryError("WRITE_FAILED",
+    "The canonical purchase coordinate is unavailable.", null);
+  return lastRow;
+}
+
+// Coordinate for one canonical purchase write: the existing physical row when
+// the event is already stored (replay/recovery), otherwise the next append
+// position. Derived from actual storage so an interrupted operation that is
+// resumed after unrelated appends still records its true coordinate.
+function purchaseCanonicalEventCoordinate_(ss, eventID) {
+  var rows = readCanonicalTable(ss, "PurchaseEvents", PURCHASE_EVENT_POLICY.headers);
+  for (var index = 0; index < rows.length; index++) {
+    if (String(rows[index].EventID) === String(eventID)) return rows[index].sourceRowIndex;
+  }
+  return purchaseCanonicalSourceRowIndex_(ss);
 }
 
 function canonicalEntryRowMatches(actual, expected) {

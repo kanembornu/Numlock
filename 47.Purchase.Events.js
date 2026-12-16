@@ -52,22 +52,23 @@ function purchaseEventProductionRuntime_(ss, lock, expenses, timestamp, policies
         conversions: readCanonicalTable(ss, 'InventoryUOMConversions', BALANCE_FOUNDATION_POLICY.INVENTORY_UOM_CONVERSION_HEADERS) };
     },
     audit: function() { return { actor: CANONICAL_ENTRY.USER, at: timestamp.toISOString() }; },
+    validateHistory: function(rows) { return verifiedPurchaseEventIndex_(ss, rows); },
     appendEvent: function(row) {
       requireInventoryReceiptLock_({ lock: lock }, { lock: lock, active: true });
-      var sheet = ss.getSheetByName(PURCHASE_EVENT_POLICY.sheet);
-      requireCanonicalHeaders(sheet, PURCHASE_EVENT_POLICY.headers);
-      var target = sheet.getRange(sheet.getLastRow() + 1, 1, 1, PURCHASE_EVENT_POLICY.headers.length);
-      target.setNumberFormat('@');
-      target.setValues([PURCHASE_EVENT_POLICY.headers.map(function(header) { return row[header]; })]);
-      // Canonical boolean persistence: change IsActive cell from text format to General,
-      // write boolean true, and verify readback. Text format coerces setValue(true) to string.
-      var isActiveIdx = PURCHASE_EVENT_POLICY.headers.indexOf('IsActive');
-      if (isActiveIdx !== -1 && row.IsActive === true) {
-        if (!writeCanonicalBoolean_(sheet, sheet.getLastRow(), isActiveIdx + 1)) {
-          inventoryReceiptFail_('ISACTIVE_BOOLEAN_PERSISTENCE_FAILED');
-        }
-      }
+      var expected = legacyPurchaseCanonicalPreflight_(ss, row);
+      var logs = ss.getSheetByName('Logs');
+      requireCanonicalHeaders(logs, CANONICAL_ENTRY.LOG_HEADERS);
+      var audit = legacyPurchaseCanonicalAudit_(row, 'CREATE_PURCHASE_CANONICAL', {
+        canonicalID: expected[0]
+      });
+      purchaseCorrectionBatchRequest_([
+        { range: 'PurchaseEvents', values: [purchaseCorrectionRowValues_(row, PURCHASE_EVENT_POLICY.headers)] },
+        { range: 'tabops', values: [expected] },
+        { range: 'Logs', values: [audit] }
+      ]);
     },
+    verifyCanonicalEvent: function(row) { verifyLegacyPurchaseCanonicalReplay_(ss, row); },
+    invalidate: refreshLegacyPurchaseCache_,
     readLedger: function() {
       return readCanonicalTable(ss, 'BalanceLedger', BALANCE_FOUNDATION_POLICY.BALANCE_LEDGER_HEADERS);
     },
@@ -172,7 +173,14 @@ function normalizeCanonicalTransactionPurchase_(payload, authority) {
   if (!supplier || !masterSelectionEligible(supplier.IsActive)) inventoryReceiptFail_('SUPPLIER_INACTIVE');
   var method = transactionOperationalMap_(authority.paymentMethods, 'code')[String(p.paidVia || '').trim()];
   if (!method || !masterSelectionEligible(method.IsActive)) inventoryReceiptFail_('INVALID_PAID_VIA');
-  var conversion = resolvePurchaseConversion_(itemID, String(p.purchaseUOM || '').trim(), p.purchaseDate, authority.items, authority.conversions, true);
+  var conversions = (authority.conversions || []).map(function(row) {
+    if (row.PurchaseUOM !== undefined) return row;
+    if (['APPROVED', 'SINGLE_OPERATOR_APPROVED'].indexOf(row.ApprovalStatus) < 0 ||
+        row.SupplierRef && row.SupplierRef !== supplierID || !(Number(row.Denominator) > 0)) return {};
+    return Object.assign({}, row, { PurchaseUOM: row.FromUOM, BaseUOM: row.ToUOM,
+      FactorToBase: Number(row.Numerator) / Number(row.Denominator) });
+  });
+  var conversion = resolvePurchaseConversion_(itemID, String(p.purchaseUOM || '').trim(), p.purchaseDate, authority.items, conversions, true);
   var qty = transactionOperationalPositive_(p.qty, 'INVALID_QTY', 'qty'), amount = transactionOperationalPositive_(p.purchasePrice, 'INVALID_PURCHASE_PRICE', 'purchasePrice');
   return { transactionType: 'CANONICAL_TRANSACTION_PURCHASE', requestKey: transactionOperationalText_(p.requestKey, 'REQUEST_KEY_REQUIRED', 'requestKey'),
     expenseItemId: String(p.expenseItemID), itemID: itemID, supplierID: supplierID, purchaseDate: String(p.purchaseDate), qty: qty,
@@ -358,9 +366,63 @@ function purchaseEventResult_(status, reason, row, key, writes, receipt) {
 }
 
 // Policy injection is private and test-only; the public dispatcher supplies no override.
+// The historical repair is validated against raw rows. Index only after that
+// validation, retaining each event's original payload and lifecycle.
+function verifiedPurchaseEventIndex_(ss, rows) {
+  purchaseEventReadHistory_(ss, rows);
+  var index = Object.create(null);
+  rows.forEach(function(row) { index[row.RequestKey] = row; });
+  return index;
+}
+
+function legacyPurchaseCanonicalPreflight_(ss, row) {
+  requireCanonicalHeaders(ss.getSheetByName('PurchaseEvents'), PURCHASE_EVENT_POLICY.headers);
+  var schema = canonicalTransactionSchema_(ss.getSheetByName('tabops'), "PURCHASE");
+  var amount = Number(row.AcquisitionValue);
+  if (!isFinite(amount) || amount <= 0) inventoryReceiptFail_('CANONICAL_PURCHASE_AMOUNT_INVALID');
+  var expected = canonicalPurchaseEventRow_(row, amount, schema.context === true,
+    schema.context === true ? purchaseCanonicalEventCoordinate_(ss, row.EventID) : 0);
+  var missing = [], conflicts = [];
+  if (inspectCanonicalPurchaseEventRow_(ss, expected, missing, conflicts)) {
+    inventoryReceiptFail_('CANONICAL_PURCHASE_IDENTITY_ALREADY_PRESENT');
+  }
+  return expected;
+}
+
+function legacyPurchaseCanonicalAudit_(row, action, metadata) {
+  return ['LOG-PURCHASE-' + action + '-' + row.EventID, row.CreatedAt, 'INFO',
+    TRANSACTION_LIFECYCLE.MODULE, action, row.EventID, row.CreatedBy,
+    'Canonical purchase lifecycle recorded.', JSON.stringify(metadata)];
+}
+
+function verifyLegacyPurchaseCanonicalReplay_(ss, row) {
+  var schema = canonicalTransactionSchema_(ss.getSheetByName('tabops'), "PURCHASE");
+  var expected = canonicalPurchaseEventRow_(row, Number(row.AcquisitionValue),
+    schema.context === true,
+    schema.context === true ? purchaseCanonicalEventCoordinate_(ss, row.EventID) : 0);
+  var missing = [], conflicts = [];
+  var present = inspectCanonicalPurchaseEventRow_(ss, expected, missing, conflicts);
+  var audit = readCanonicalTable(ss, 'Logs', CANONICAL_ENTRY.LOG_HEADERS).filter(function(entry) {
+    return entry.Module === TRANSACTION_LIFECYCLE.MODULE && entry.RecordID === row.EventID &&
+      (entry.Action === 'CREATE_PURCHASE_CANONICAL' || entry.Action === 'CORRECT_CREATE_PURCHASE') &&
+      String(entry.ID_Log).indexOf('LOG-PURCHASE-') === 0;
+  });
+  if (!present && !audit.length) return; // Existing pre-canonical history stays under its migration link.
+  if (audit.length !== 1 || conflicts.length || missing.length ||
+      audit[0].ID_Log !== 'LOG-PURCHASE-' + audit[0].Action + '-' + row.EventID ||
+      JSON.parse(audit[0].Metadata).canonicalID !== expected[0]) {
+    inventoryReceiptFail_('CANONICAL_PURCHASE_READBACK_CONFLICT');
+  }
+}
+
+function refreshLegacyPurchaseCache_() {
+  try { invalidateDashboardCache_(); }
+  catch (error) { Logger.log('Legacy purchase cache invalidation skipped: ' + error.message); }
+}
+
 function orchestratePurchaseEventUnderLock_(payload, runtime, scope, policies) {
   var row = null, writes = 0, key = payload && payload.requestKey;
-  var writePhase = null;
+  var writePhase = null, verifiedCanonical = false;
   try {
     requireInventoryReceiptLock_(runtime, scope);
     if (policies === undefined) policies = { expenseEnabled: EXPENSE_PURCHASE_POLICY.enabled, purchaseEnabled: PURCHASE_EVENT_POLICY.enabled };
@@ -372,7 +434,8 @@ function orchestratePurchaseEventUnderLock_(payload, runtime, scope, policies) {
         !runtime.receipt || runtime.receipt.lock !== runtime.lock || typeof runtime.receipt.read !== 'function' ||
         ['LOCAL_FIXTURE', 'PRODUCTION'].indexOf(runtime.receipt.environment) === -1) inventoryReceiptFail_('INVALID_PURCHASE_RUNTIME');
     var state = runtime.read();
-    var history = purchaseEventHistory_(state.events);
+    var validateHistory = runtime.validateHistory || purchaseEventHistory_;
+    var history = validateHistory(state.events);
     row = history[key] || null;
     if (row && JSON.parse(row.NormalizedPayload).payloadVersion === 2) return purchaseEventResult_('RECOVERY_REQUIRED', 'OPERATION_EVIDENCE_REQUIRED', row, key, 0);
     var request = row ? normalizePurchaseEventHistoryRequest_(payload) : normalizePurchaseEventRequest_(payload);
@@ -384,11 +447,15 @@ function orchestratePurchaseEventUnderLock_(payload, runtime, scope, policies) {
       writes = 'UNKNOWN';
       runtime.appendEvent(inventoryReceiptClone_(row));
       writePhase = 'READBACK';
-      var stored = purchaseEventHistory_(runtime.read().events)[key];
+      var stored = validateHistory(runtime.read().events)[key];
       if (!stored || JSON.stringify(stored) !== JSON.stringify(row)) inventoryReceiptFail_('PURCHASE_READBACK_UNCERTAIN');
+      if (runtime.verifyCanonicalEvent) runtime.verifyCanonicalEvent(stored);
       row = stored; writes = 1;
       writePhase = 'CONFIRMED';
     }
+    if (writePhase !== 'CONFIRMED' && runtime.verifyCanonicalEvent) runtime.verifyCanonicalEvent(row);
+    verifiedCanonical = true;
+    if (!row.IsActive) return purchaseEventResult_('PURCHASE_CAPTURED', null, row, key, writes);
     if (runtime.readLedger && runtime.writeLedger && runtime.updatePurchaseAccounting && runtime.readPurchaseEvent) {
       var accounting = postPolicyCPurchaseEvent_(row, runtime);
       if (accounting.status !== 'POSTED' && accounting.status !== 'ALREADY_POSTED') {
@@ -423,6 +490,8 @@ function orchestratePurchaseEventUnderLock_(payload, runtime, scope, policies) {
     if (writes === 'UNKNOWN' && writePhase) reason = writePhase + ':' + reason;
     return purchaseEventResult_(writes === 'UNKNOWN' ? 'WRITE_UNCERTAIN' : /CONFLICT/.test(error.message) ? 'CONFLICT' :
       row ? 'PURCHASE_PENDING' : 'NOT_STARTED', reason, row, key, writes);
+  } finally {
+    if (verifiedCanonical && runtime.invalidate) runtime.invalidate();
   }
 }
 
@@ -895,6 +964,20 @@ function classifyHakaesRepairState_(evidence) {
 // executor email, approval artifact and commit epoch. Never accept client policy.
 function purchaseHakaesRepairAuthorization_() { return null; }
 
+// Immutable evidence from the approved V816 production reader. This binding
+// authenticates one historical record and grants no authority to mutate it.
+function purchaseHakaesReadApproval_(ss) {
+  if (!ss || typeof ss.getId !== 'function' ||
+      ss.getId() !== NUMLOCK_PRODUCTION_STORAGE_POLICY.SPREADSHEET_ID) return null;
+  return {
+    recordSHA256: '3816dbce375c83a39ac201f97d5c01a13e66e4cde7089cd25950f6a725dd3e96',
+    executor: 'V816_AUTHORIZED_OWNER',
+    approvalArtifactSHA256: '74074fc08d8cf76843489ad71e8dfd7b8ac2dc6945a178d9b9da990f9620dce8',
+    commitEpochMs: 1795487598000
+  };
+}
+
+
 function purchaseHakaesRepairHeaders_() {
   return ['RepairID', 'Protocol', 'OperationType', 'OperationID', 'RequestKey', 'EventID',
     'PlanBytesSHA256', 'EventRowCanonicalSHA256', 'BusinessPreimagesSHA256', 'OriginalAttestation',
@@ -914,7 +997,7 @@ function purchaseHakaesRepairEvidence_(ss, operation, preimages, event) {
     if (operation.State !== 'IN_PROGRESS') throw new Error('REPAIR_RECORD_MISSING');
     return;
   }
-  var auth = purchaseHakaesRepairAuthorization_(), record = claims[0];
+  var auth = purchaseHakaesReadApproval_(ss), record = claims[0];
   var values = headers.map(function(h) { return record[h]; });
   if (claims.length !== 1 || !auth || !/^[a-f0-9]{64}$/.test(auth.recordSHA256) ||
       purchaseReadEvidenceSHA256_(values) !== auth.recordSHA256 ||
@@ -995,7 +1078,7 @@ function repairHakaesMetadata_() {
       if (!Array.isArray(auth.record) || auth.record.length !== headers.length ||
           purchaseReadEvidenceSHA256_(auth.record) !== auth.recordSHA256 || sheet.getLastRow() + 1 !== auth.appendRow) throw new Error('REPAIR_PACKET_DRIFT');
       // Validate the proposed record against actual evidence BEFORE append.
-      var proxy = {};
+      var proxy = { getId: function() { return ss.getId(); } };
       proxy.getSheetByName = function(name) {
         if (name !== 'PurchaseMetadataRepairs') return ss.getSheetByName(name);
         return { getDataRange: function() { return { getValues: function() { return [headers, auth.record]; } }; } };
@@ -1031,7 +1114,7 @@ function repairHakaesMetadata_() {
 
 // Returns RAW rows after validating one effective interpretation on a shallow
 // copy. Never returns a rewritten attestation to a raw inspector or writer.
-function purchaseEventReadHistory_(ss, rows) {
+function purchaseEventReadHistory_(ss, rows, materialized) {
   var key = 'pcorr-TBMmKYG07Z4OEreN', eventID = 'PE-corr-' + key;
   var claims = rows.filter(function(r) { return r.EventID === eventID || r.RequestKey === 'corr-' + key; });
   if (!claims.length) { purchaseEventHistory_(rows); return rows; }
@@ -1106,7 +1189,7 @@ function purchaseEventReadHistory_(ss, rows) {
     }
 
     // Verify plan and attestation (preserved from original logic)
-    if (!purchaseCorrectionVerifyPlan_(plan).ok || purchaseCorrectionInspect_(plan, ss).state !== 'EXACT') throw new Error('INCIDENT_EVIDENCE_DRIFT');
+    if (!purchaseCorrectionVerifyPlan_(plan).ok || purchaseCorrectionInspect_(plan, ss, undefined, materialized ? rows : undefined).state !== 'EXACT') throw new Error('INCIDENT_EVIDENCE_DRIFT');
     var row = claims[0], raw = '{"attested":true,"conversionEvidenceConfirmed":false}';
     var effective = '{"attested":false,"conversionEvidenceConfirmed":false}';
     if (row.EventID !== eventID || row.Attestation !== raw ||
@@ -1122,12 +1205,56 @@ function purchaseEventReadHistory_(ss, rows) {
   return rows;
 }
 
-function readPurchaseEventTransactionRows_(ss) {
+function readPrimaryPurchaseEvents_(ss) {
+  var headers = PURCHASE_EVENT_POLICY.headers;
+  if (!hasCanonicalReadContext_(ss, "tabops", CANONICAL_PURCHASE_HEADERS, "PurchaseReadContext")) {
+    return ss.getSheetByName(PURCHASE_EVENT_POLICY.sheet) ? readCanonicalTable(ss, PURCHASE_EVENT_POLICY.sheet, headers) : [];
+  }
+  var base = ["ExpenseID", "ExpenseDate", "AcquisitionValue", "IsActive"];
+  var contextFields = headers.filter(function(field) { return base.indexOf(field) < 0; });
+  var ids = Object.create(null), coordinates = Object.create(null), rows = [];
+  var links = readCanonicalTable(ss, "PrimaryTransactionLinks", ["TransactionID", "TransactionType", "SourceSheet", "SourceID"]);
+  var purchaseLinks = links.filter(function(link) { return link.TransactionType === "PURCHASE" && link.SourceSheet === "PurchaseEvents"; });
+  var usedLinks = Object.create(null);
+  readCanonicalTable(ss, "tabops", CANONICAL_PURCHASE_HEADERS.concat(["PurchaseReadContext"])).forEach(function(row) {
+    if (row.TransactionType !== "PURCHASE") {
+      if (row.PurchaseReadContext) throw new Error("CANONICAL_PURCHASE_CLASSIFICATION_CONFLICT:" + row.ID_Trx);
+      return;
+    }
+    var context = canonicalReadContext_(row.PurchaseReadContext);
+    var sourceIndex = context.sourceRowIndex; // Historical correction-plan coordinate, never a target for writes.
+    var event = canonicalReadFields_({ ExpenseID: row.ID_Ops, ExpenseDate: capitalEquityDateKey(row.Tanggal),
+      AcquisitionValue: String(row.Nilai), IsActive: isCanonicalActive(row.IsActive) }, context, contextFields);
+    if (!event.EventID || !event.ExpenseDate || !(Number(row.Nilai) > 0) ||
+        !Number.isSafeInteger(sourceIndex) || sourceIndex < 1 || coordinates[sourceIndex] || ids[event.EventID]) {
+      throw new Error("CANONICAL_PURCHASE_IDENTITY_CONFLICT:" + row.ID_Trx);
+    }
+    if (row.Source === CANONICAL_PURCHASE_SOURCE && row.ID_Trx !== "OPS-PURCHASE-" + event.EventID) {
+      throw new Error("CANONICAL_PURCHASE_IDENTITY_CONFLICT:" + row.ID_Trx);
+    }
+    if (row.Source !== CANONICAL_PURCHASE_SOURCE) {
+      var claims = purchaseLinks.filter(function(link) { return link.TransactionID === row.ID_Trx || link.SourceID === event.EventID; });
+      if (claims.length !== 1 || claims[0].TransactionID !== row.ID_Trx || claims[0].SourceID !== event.EventID) {
+        throw new Error("CANONICAL_PURCHASE_HISTORICAL_LINK_CONFLICT:" + row.ID_Trx);
+      }
+      usedLinks[row.ID_Trx] = true;
+    }
+    coordinates[sourceIndex] = true;
+    ids[event.EventID] = true;
+    event.sourceRowIndex = sourceIndex;
+    rows.push(event);
+  });
+  if (purchaseLinks.some(function(link) { return !usedLinks[link.TransactionID]; })) {
+    throw new Error("CANONICAL_PURCHASE_HISTORICAL_ROW_MISSING");
+  }
+  rows.sort(function(a, b) { return a.sourceRowIndex - b.sourceRowIndex; });
+  return rows;
+}
+
+function readPurchaseEventTransactionRows_(ss, sourceRows) {
   ss = requireNumlockProductionSpreadsheet();
-  if (!ss.getSheetByName(PURCHASE_EVENT_POLICY.sheet)) return [];
-  var rows = readCanonicalTable(ss, PURCHASE_EVENT_POLICY.sheet, PURCHASE_EVENT_POLICY.headers);
-  purchaseEventReadHistory_(ss, rows);
-  // Build resolution index
+  var rows = sourceRows || readPrimaryPurchaseEvents_(ss);
+  purchaseEventReadHistory_(ss, rows, hasCanonicalReadContext_(ss, "tabops", CANONICAL_PURCHASE_HEADERS, "PurchaseReadContext"));
   var resolutions = {};
   if (ss.getSheetByName(PURCHASE_RESOLUTION_POLICY.sheet)) {
     var resRows = readCanonicalTable(ss, PURCHASE_RESOLUTION_POLICY.sheet, PURCHASE_RESOLUTION_POLICY.headers);
@@ -1353,6 +1480,300 @@ function checkPurchaseEventDownstreamEvidence_(ss, row) {
   }
 }
 
+// The legacy lifecycle writers do not own journal reversals. Refuse any
+// already-posted event or linked settlement before altering its lifecycle.
+function checkLegacyPurchaseAccountingEvidence_(ss, row) {
+  if (['POSTED', 'SETTLEMENT_PENDING', 'SETTLED'].indexOf(row.AccountingStatus) !== -1) {
+    return { status: 'REFUSED', reason: 'REVERSAL_REQUIRED', writeCount: 0 };
+  }
+  try {
+    var posted = readCanonicalTable(ss, 'BalanceLedger', BALANCE_FOUNDATION_POLICY.BALANCE_LEDGER_HEADERS)
+      .some(function(leg) { return leg.SourceID === row.EventID && isCanonicalActive(leg.IsActive); });
+    var settled = ss.getSheetByName('Settlements') &&
+      readCanonicalTable(ss, 'Settlements', ['SourceID', 'RelatedTransactionID', 'IsActive'])
+        .some(function(entry) {
+          return (entry.SourceID === row.EventID || entry.RelatedTransactionID === row.EventID) && isCanonicalActive(entry.IsActive);
+        });
+    return posted || settled ? { status: 'REFUSED', reason: 'REVERSAL_REQUIRED', writeCount: 0 } : null;
+  } catch (error) {
+    return { status: 'REFUSED', reason: 'DOWNSTREAM_CHECK_FAILED', writeCount: 0 };
+  }
+}
+
+// Reuse Policy C's adjustment builder for the prospective purchase-expense
+// cohort. Settled debt, inventory and cash refunds need their own authority.
+function legacyPostedPurchaseJournal_(ss, row, ledger) {
+  var id = row.EventID, obligation = 'AP-' + id;
+  function owns(value) { return !!value && [id, obligation, row.RecoveryKey].indexOf(String(value)) !== -1; }
+  var blocked = checkPurchaseEventDownstreamEvidence_(ss, row);
+  if (blocked || row.ReceiptPlan !== 'null' || ss.getSheetByName('InventoryReceipts') &&
+      readCanonicalTable(ss, 'InventoryReceipts', INVENTORY_RECEIPT_POLICY.HEADERS).some(function(receipt) {
+        return owns(receipt.IdempotencyKey);
+      })) inventoryReceiptFail_('LEGACY_PURCHASE_INVENTORY_REVIEW_REQUIRED');
+  if (!ss.getSheetByName('Settlements')) inventoryReceiptFail_('LEGACY_PURCHASE_SETTLEMENT_STORE_REQUIRED');
+  var settlements = readCanonicalTable(ss, 'Settlements', ['SettlementID', 'SourceID', 'RelatedTransactionID', 'ExternalRef']);
+  if (settlements.some(function(record) {
+    return [record.SettlementID, record.SourceID, record.RelatedTransactionID, record.ExternalRef].some(owns);
+  })) inventoryReceiptFail_('LEGACY_PURCHASE_SETTLEMENT_REVIEW_REQUIRED');
+  if (ss.getSheetByName('Payments') &&
+      readCanonicalTable(ss, 'Payments', ['PaymentID', 'OrderID']).some(function(payment) {
+        return owns(payment.PaymentID) || owns(payment.OrderID);
+      })) inventoryReceiptFail_('LEGACY_PURCHASE_PAYMENT_REVIEW_REQUIRED');
+  var original = ledger.filter(function(leg) {
+    return leg.SourceType === 'PURCHASE_EVENT' && leg.SourceID === id;
+  });
+  var rebuilt = buildPolicyCPurchaseJournal(row, []);
+  var expectedStatus = row.PaymentStatus === 'PAID' ? 'POSTED' : 'SETTLEMENT_PENDING';
+  if (rebuilt.status !== 'READY' || rebuilt.accountingRegime !== 'PROSPECTIVE_PURCHASE_EXPENSE' ||
+      row.AccountingStatus !== expectedStatus || original.length !== 2 ||
+      (row.PaymentStatus === 'PAID' && CASH_FOUNDATION_POLICY.ACCOUNT_CODES.indexOf(String(row.CashAccountCode)) < 0) ||
+      !rebuilt.rows.every(function(expected) {
+        return original.some(function(actual) {
+          return actual.LineID === expected.LineID && actual.JournalID === expected.JournalID &&
+            isCanonicalActive(actual.IsActive) && policyCJournalSignature_([actual]) === policyCJournalSignature_([expected]);
+        });
+      })) inventoryReceiptFail_('LEGACY_PURCHASE_ORIGINAL_JOURNAL_CONFLICT');
+  var originalJournal = original[0].JournalID;
+  if (ledger.some(function(leg) {
+    return original.indexOf(leg) < 0 && (leg.JournalID === originalJournal ||
+      leg.ExternalRef === originalJournal || owns(leg.ExternalRef) || owns(leg.SourceID));
+  })) inventoryReceiptFail_('LEGACY_PURCHASE_REVERSAL_LINEAGE_CONFLICT');
+
+  if (ss.getSheetByName('InventoryLedger') &&
+      readCanonicalTable(ss, 'InventoryLedger', ['SourceID', 'AccountingJournalID', 'ExternalRef']).some(function(leg) {
+        return owns(leg.SourceID) || owns(leg.ExternalRef) || leg.AccountingJournalID === originalJournal;
+      })) inventoryReceiptFail_('LEGACY_PURCHASE_INVENTORY_REVIEW_REQUIRED');
+  if (ss.getSheetByName('PurchaseEventResolutions') &&
+      readCanonicalTable(ss, 'PurchaseEventResolutions', PURCHASE_RESOLUTION_POLICY.headers).some(function(resolution) {
+        return resolution.EventID === id;
+      })) inventoryReceiptFail_('LEGACY_PURCHASE_INVENTORY_REVIEW_REQUIRED');
+  return original;
+}
+
+function requireLegacyPostedPurchaseCanonical_(ss, event) {
+  var expected = canonicalPurchaseEventRow_(event, Number(event.AcquisitionValue));
+  var missing = [], conflicts = [];
+  if (inspectCanonicalPurchaseEventRow_(ss, expected, missing, conflicts)) {
+    verifyLegacyPurchaseCanonicalReplay_(ss, event);
+    return expected[0];
+  }
+  var links = readCanonicalTable(ss, 'PrimaryTransactionLinks', ['TransactionID', 'TransactionType', 'SourceSheet', 'SourceID']);
+  var matches = links.filter(function(link) {
+    return link.SourceSheet === 'PurchaseEvents' && link.SourceID === event.EventID;
+  });
+  if (matches.length !== 1 || matches[0].TransactionType !== 'PURCHASE') inventoryReceiptFail_('LEGACY_PURCHASE_CANONICAL_LINK_REQUIRED');
+  var canonicalID = matches[0].TransactionID;
+  if (links.filter(function(link) { return link.TransactionID === canonicalID; }).length !== 1) {
+    inventoryReceiptFail_('LEGACY_PURCHASE_CANONICAL_LINK_CONFLICT');
+  }
+  var rows = readCanonicalTable(ss, 'tabops', CANONICAL_PURCHASE_HEADERS).filter(function(row) { return row.ID_Trx === canonicalID; });
+  if (rows.length !== 1 || rows[0].Source !== 'V816_HISTORY' || rows[0].TransactionType !== 'PURCHASE' ||
+      rows[0].ID_Ops !== event.ExpenseID || Number(rows[0].Nilai) !== Number(event.AcquisitionValue) ||
+      capitalEquityDateKey(rows[0].Tanggal) !== event.ExpenseDate) inventoryReceiptFail_('LEGACY_PURCHASE_CANONICAL_LINK_CONFLICT');
+  return canonicalID;
+}
+
+function legacyPostedPurchaseEffects_(ss, target, ledger, intent, opID, now) {
+  var original = legacyPostedPurchaseJournal_(ss, target, ledger);
+  var canonicalID = requireLegacyPostedPurchaseCanonical_(ss, target);
+  var date = purchaseRecordingDateKey_(now), stamp = now.toISOString();
+  if (date < target.ExpenseDate) inventoryReceiptFail_('LEGACY_PURCHASE_ACTION_DATE_CONFLICT');
+  var paid = target.PaymentStatus === 'PAID', correct = !!intent.replacement;
+  if (paid && !correct) inventoryReceiptFail_('LEGACY_PURCHASE_REFUND_EVIDENCE_REQUIRED');
+  if (!paid && correct) inventoryReceiptFail_('LEGACY_PURCHASE_NEW_PAYABLE_REFUSED');
+  var journal = buildPolicyCPurchaseAdjustmentJournal({
+    Type: paid ? 'PAID_REVERSAL' : 'UNPAID_REVERSAL', AdjustmentID: opID,
+    EventID: target.EventID, Amount: Number(target.AcquisitionValue), TransactionDate: date,
+    CashAccountCode: target.CashAccountCode
+  }, original, ledger);
+  if (journal.status !== 'READY') inventoryReceiptFail_('LEGACY_PURCHASE_REVERSAL_LINEAGE_CONFLICT');
+  var after = Object.assign({}, target, {
+    Lifecycle: correct ? PURCHASE_EVENT_LIFECYCLE_STATES.CORRECTED : PURCHASE_EVENT_LIFECYCLE_STATES.VOIDED, IsActive: false
+  });
+  var logs = [legacyPurchaseCanonicalAudit_(target, correct ? 'CORRECT_VOID_PURCHASE' : 'VOID_POSTED_PURCHASE', {
+    operationID: opID, reason: intent.reason, originalId: target.EventID, canonicalID: canonicalID,
+    replacementId: correct ? 'PE-' + intent.replacement.requestKey : '', correctionRequestKey: intent.key,
+    reversalJournalID: journal.rows[0].JournalID
+  })];
+  logs[0][1] = stamp;
+  var replacement = null, canonical = null;
+  if (correct) {
+    var input = intent.replacement.input;
+    if (Number(input.AcquisitionValue) !== Number(target.AcquisitionValue) || input.ExpenseDate !== target.ExpenseDate ||
+        input.SupplierSource !== target.SupplierSource ||
+        input.SupplierRef !== JSON.parse(target.NormalizedPayload).input.SupplierRef ||
+        input.ConversionEvidenceConfirmed) {
+      inventoryReceiptFail_('LEGACY_PURCHASE_PAYMENT_OR_INVENTORY_CHANGE_REFUSED');
+    }
+    var expenses = readCanonicalTable(ss, 'ExpenseItems', ['ID_Ops', 'Item', 'IsActive']);
+    replacement = buildPurchaseEvent_(intent.replacement, expenses, { items: [], conversions: [] },
+      { actor: CANONICAL_ENTRY.USER, at: stamp });
+    replacement.AccountingStatus = 'POSTED';
+    replacement.SupplierID = target.SupplierID;
+    var fresh = buildPolicyCPurchaseJournal(replacement, []);
+    if (replacement.ReceiptPlan !== 'null' || fresh.status !== 'READY' ||
+        fresh.accountingRegime !== 'PROSPECTIVE_PURCHASE_EXPENSE') inventoryReceiptFail_('LEGACY_PURCHASE_REPLACEMENT_UNSUPPORTED');
+    // Record both sides in the action period to avoid restating closed periods.
+    fresh.rows.forEach(function(leg) { leg.Tanggal = date; });
+    journal.rows = journal.rows.concat(fresh.rows);
+    canonical = legacyPurchaseCanonicalPreflight_(ss, replacement);
+    logs.push(legacyPurchaseCanonicalAudit_(replacement, 'CORRECT_CREATE_PURCHASE', {
+      operationID: opID, reason: intent.reason, originalId: target.EventID, correctionRequestKey: intent.key, canonicalID: canonical[0]
+    }));
+  }
+  journal.rows.forEach(function(leg) { leg.CreatedAt = stamp; leg.CreatedBy = CANONICAL_ENTRY.USER; });
+  return { originalJournalHash: transactionPayloadHash_(original), canonicalID: canonicalID,
+    before: purchaseCorrectionRowValues_(target, PURCHASE_EVENT_POLICY.headers),
+    after: purchaseCorrectionRowValues_(after, PURCHASE_EVENT_POLICY.headers),
+    replacement: replacement ? purchaseCorrectionRowValues_(replacement, PURCHASE_EVENT_POLICY.headers) : null,
+    canonical: canonical, ledger: journal.rows, logs: logs };
+}
+
+// SAME three-way recovery boundary as the single-commit writers: reserve,
+// inspect the complete batch, then commit the durable operation receipt.
+function legacyPostedPurchaseMutation_(ss, target, intent, runtime) {
+  var type = intent.replacement ? 'LEGACY_POSTED_PURCHASE_CORRECT' : 'LEGACY_POSTED_PURCHASE_VOID';
+  var operations = TRANSACTION_PRODUCTION_CONTRACT.OPERATIONS;
+  var repo = expenseSingleCommitOperationRepository_(ss, runtime.flush);
+  var hash = transactionPayloadHash_(intent), opID = transactionOperationID_(type, intent.key);
+  var attempted = false;
+  function outcome(status, reason, writes, replacement) {
+    return { status: status, reason: reason, eventId: target.EventID, originalEventId: target.EventID,
+      replacementEventId: replacement || '', operationID: opID, writeCount: writes };
+  }
+  try {
+    requireCanonicalHeaders(ss.getSheetByName(operations.SHEET), operations.HEADERS);
+    requireCanonicalHeaders(ss.getSheetByName('PurchaseEvents'), PURCHASE_EVENT_POLICY.headers);
+    requireCanonicalHeaders(ss.getSheetByName('BalanceLedger'), BALANCE_FOUNDATION_POLICY.BALANCE_LEDGER_HEADERS);
+    requireCanonicalHeaders(ss.getSheetByName('Logs'), CANONICAL_ENTRY.LOG_HEADERS);
+    if (JSON.parse(target.NormalizedPayload).payloadVersion !== undefined || purchaseSingleCommitEventGuard_(ss, target.EventID)) {
+      return outcome('REFUSED', 'SINGLE_COMMIT_COHORT_ROUTED', 0);
+    }
+    var related = readCanonicalTable(ss, operations.SHEET, operations.HEADERS).filter(function(op) {
+      return op.OperationID === opID || (op.RequestKey === intent.key || op.BusinessID === target.EventID) &&
+        /^LEGACY_POSTED_PURCHASE_(CORRECT|VOID)$/.test(op.OperationType);
+    });
+    var op = related[0], plan;
+    if (related.length > 1 || op && (op.OperationID !== opID || op.OperationType !== type ||
+        op.BusinessID !== target.EventID || op.RequestKey !== intent.key || op.PayloadHash !== hash)) {
+      return outcome('CONFLICT', 'OPERATION_PAYLOAD_CONFLICT', 0);
+    }
+    var events = readCanonicalTable(ss, 'PurchaseEvents', PURCHASE_EVENT_POLICY.headers);
+    verifiedPurchaseEventIndex_(ss, events);
+    var ledger = readCanonicalTable(ss, 'BalanceLedger', BALANCE_FOUNDATION_POLICY.BALANCE_LEDGER_HEADERS);
+    var newIntent = !op;
+    if (newIntent) {
+      var gate = purchaseSingleCommitGate_(null);
+      if (gate.mode === 'REFUSE') return outcome('REFUSED', gate.code, 0);
+      if (target.Lifecycle !== 'CAPTURED_OPERATIONAL' || target.IsActive !== true || isPurchaseCorrectionReplacement_(target)) {
+        return outcome('REFUSED', 'LEGACY_PURCHASE_LIFECYCLE_UNSUPPORTED', 0);
+      }
+      var now = runtime.now();
+      plan = { operationID: opID, intent: intent, at: now.toISOString(),
+        effects: legacyPostedPurchaseEffects_(ss, target, ledger, intent, opID, now) };
+      plan.digest = transactionPayloadHash_(plan);
+      if (JSON.stringify(plan).length > 40000) return outcome('REFUSED', 'LEGACY_PURCHASE_PLAN_TOO_LARGE', 0);
+      op = transactionOperation_(type, target.EventID, intent.key, hash, plan, now);
+    } else {
+      plan = JSON.parse(op.OperationPlan);
+      var unsigned = Object.assign({}, plan);
+      delete unsigned.digest;
+      if (plan.operationID !== opID || plan.digest !== transactionPayloadHash_(unsigned) ||
+          JSON.stringify(plan.intent) !== JSON.stringify(intent) ||
+          ['IN_PROGRESS', 'COMMITTED'].indexOf(op.State) < 0) {
+        return outcome('RECOVERY_REQUIRED', 'LEGACY_PURCHASE_PLAN_CONFLICT', 0);
+      }
+    }
+    attempted = !newIntent;
+    var fx = plan.effects, replaceID = fx.replacement ? fx.replacement[0] : '';
+    var sourceRow = target.sourceRowIndex + 1;
+    var eventSheet = ss.getSheetByName('PurchaseEvents');
+    function currentEvent() { return eventSheet.getRange(sourceRow, 1, 1, PURCHASE_EVENT_POLICY.headers.length).getValues()[0]; }
+    function exact(actual, expected) {
+      return actual.length === expected.length && expected.every(function(value, i) {
+        return typeof value === 'boolean' ? actual[i] === value : expenseSingleCommitFieldEqual_(actual[i], value);
+      });
+    }
+    function effectsState() {
+      var storedLedger = readCanonicalTable(ss, 'BalanceLedger', BALANCE_FOUNDATION_POLICY.BALANCE_LEDGER_HEADERS);
+      var journalIDs = fx.ledger.map(function(row) { return row.JournalID; });
+      var recorded = storedLedger.filter(function(row) {
+        return journalIDs.indexOf(row.JournalID) !== -1 || row.SourceID === opID || fx.ledger.some(function(wanted) { return wanted.LineID === row.LineID; }) ||
+          replaceID && row.SourceID === replaceID;
+      });
+      var logs = readCanonicalTable(ss, 'Logs', CANONICAL_ENTRY.LOG_HEADERS).filter(function(row) {
+        return fx.logs.some(function(wanted) { return wanted[0] === row.ID_Log; });
+      });
+      var replacement = replaceID ? readCanonicalTable(ss, 'PurchaseEvents', PURCHASE_EVENT_POLICY.headers)
+        .filter(function(row) { return row.EventID === replaceID; }) : [];
+      var canonicalRows = fx.canonical ? readCanonicalTable(ss, 'tabops', CANONICAL_PURCHASE_HEADERS)
+        .filter(function(row) { return row.ID_Trx === fx.canonical[0]; }) : [];
+      var event = currentEvent();
+      if (requireLegacyPostedPurchaseCanonical_(ss, target) !== fx.canonicalID ||
+          transactionPayloadHash_(storedLedger.filter(function(row) {
+            return row.SourceType === 'PURCHASE_EVENT' && row.SourceID === target.EventID;
+          })) !== fx.originalJournalHash) return 'CONFLICT';
+      if (exact(event, fx.before) && !recorded.length && !logs.length && !replacement.length && !canonicalRows.length) return 'NONE';
+      if (!exact(event, fx.after) || recorded.length !== fx.ledger.length || logs.length !== fx.logs.length ||
+          !fx.ledger.every(function(wanted) {
+            return recorded.filter(function(row) {
+              return row.LineID === wanted.LineID &&
+                expenseSingleCommitRowExact_(row, wanted, BALANCE_FOUNDATION_POLICY.BALANCE_LEDGER_HEADERS);
+            }).length === 1;
+          }) || !fx.logs.every(function(wanted) {
+            return logs.filter(function(row) { return exact(purchaseCorrectionRowValues_(row, CANONICAL_ENTRY.LOG_HEADERS), wanted); }).length === 1;
+          })) return 'CONFLICT';
+      if (replaceID && (replacement.length !== 1 || canonicalRows.length !== 1 ||
+          !exact(purchaseCorrectionRowValues_(replacement[0], PURCHASE_EVENT_POLICY.headers), fx.replacement) ||
+          !exact(purchaseCorrectionRowValues_(canonicalRows[0], CANONICAL_PURCHASE_HEADERS), fx.canonical))) return 'CONFLICT';
+      return 'EXACT';
+    }
+    var observed = effectsState(), writes = 0;
+    if (newIntent) {
+      if (observed !== 'NONE') return outcome('REFUSED', 'LEGACY_PURCHASE_EFFECTS_ALREADY_PRESENT', 0, replaceID);
+      attempted = true;
+      repo.createOperation(op);
+      var readback = repo.findOperation(type, intent.key);
+      if (!readback || !expenseSingleCommitFieldsExact_(readback, op, operations.HEADERS)) {
+        return outcome('WRITE_UNCERTAIN', 'LEGACY_PURCHASE_INTENT_READBACK', 'UNKNOWN');
+      }
+    }
+    if (observed === 'NONE' && op.State === 'IN_PROGRESS') {
+      // Recheck settlement and inventory before retrying a previously unsent batch.
+      var currentLedger = readCanonicalTable(ss, 'BalanceLedger', BALANCE_FOUNDATION_POLICY.BALANCE_LEDGER_HEADERS);
+      var rederived = legacyPostedPurchaseEffects_(ss, target, currentLedger, intent, opID, new Date(plan.at));
+      if (!exact(currentEvent(), fx.before)) return outcome('RECOVERY_REQUIRED', 'LEGACY_PURCHASE_PREIMAGE_DRIFT', 0);
+      if (transactionPayloadHash_(rederived) !== transactionPayloadHash_(fx)) {
+        return outcome('RECOVERY_REQUIRED', 'LEGACY_PURCHASE_PREIMAGE_DRIFT', 0);
+      }
+      var ranges = [
+        { range: 'PurchaseEvents', updateRow: sourceRow, values: [fx.after] },
+        { range: 'BalanceLedger', values: fx.ledger.map(function(row) {
+          return purchaseCorrectionRowValues_(row, BALANCE_FOUNDATION_POLICY.BALANCE_LEDGER_HEADERS);
+        }) },
+        { range: 'Logs', values: fx.logs }
+      ];
+      if (fx.replacement) ranges.push({ range: 'PurchaseEvents', values: [fx.replacement] },
+        { range: 'tabops', values: [fx.canonical] });
+      try { runtime.batch(ranges); } catch (error) {
+        return outcome('WRITE_UNCERTAIN', 'LEGACY_PURCHASE_BATCH_OUTCOME_UNKNOWN', 'UNKNOWN', replaceID);
+      }
+      writes = ranges.reduce(function(total, block) { return total + block.values.length; }, 0);
+      observed = effectsState();
+    }
+    if (observed !== 'EXACT') return outcome('RECOVERY_REQUIRED', 'LEGACY_PURCHASE_EFFECTS_CONFLICT', 0, replaceID);
+    var replay = op.State === 'COMMITTED';
+    if (!replay) {
+      var commit = expenseSingleCommitCommit_(op, { now: runtime.now, repository: repo });
+      if (!commit.ok) return outcome('WRITE_UNCERTAIN', commit.code, 'UNKNOWN', replaceID);
+    }
+    return outcome(intent.replacement ? (replay ? 'ALREADY_CORRECTED' : 'CORRECTED') :
+      (replay ? 'ALREADY_VOIDED' : 'VOIDED'), null, writes, replaceID);
+  } catch (error) {
+    return outcome(attempted ? 'RECOVERY_REQUIRED' : 'REFUSED', error.message, 0);
+  }
+}
+
 // Persist the void mutation on a PurchaseEvent row. Single-row write.
 // Returns the after-values array on success.
 // Throws on write failure (caller handles rollback).
@@ -1416,6 +1837,16 @@ function voidPurchaseEventUnderLock_(identity, reason, ss, runtime) {
     return { status: 'REFUSED', reason: 'SINGLE_COMMIT_COHORT_ROUTED', writeCount: 0 };
   }
 
+  if (runtime.batch && match.AccountingStatus === 'SETTLEMENT_PENDING') {
+    return legacyPostedPurchaseMutation_(ss, match, {
+      key: 'void-' + match.EventID, reason: reason, replacement: null
+    }, runtime);
+  }
+
+  if (runtime.verifyAccounting && match.AccountingStatus === 'POSTED' && match.PaymentStatus === 'PAID') {
+    return { status: 'REFUSED', reason: 'REVERSAL_REQUIRED', detail: 'LEGACY_PURCHASE_REFUND_EVIDENCE_REQUIRED', writeCount: 0 };
+  }
+
   // Snapshot before-values for readback and rollback
   var before = headers.map(function(h) { return match[h]; });
 
@@ -1424,7 +1855,8 @@ function voidPurchaseEventUnderLock_(identity, reason, ss, runtime) {
   if (eligibility) return eligibility;
 
   // Check downstream evidence
-  var downstream = checkPurchaseEventDownstreamEvidence_(ss, match);
+  var downstream = checkPurchaseEventDownstreamEvidence_(ss, match) ||
+    (runtime.verifyAccounting && checkLegacyPurchaseAccountingEvidence_(ss, match));
   if (downstream) return downstream;
 
   // Persist void
@@ -1470,9 +1902,10 @@ function voidPurchaseEvent(payload) {
     lock.waitLock(30000); acquired = true;
     var ss = requireNumlockProductionSpreadsheet();
     var timestamp = new Date();
-    var runtime = { flush: function() { SpreadsheetApp.flush(); } };
+    var runtime = { flush: function() { SpreadsheetApp.flush(); }, verifyAccounting: true,
+      now: function() { return new Date(); }, batch: purchaseCorrectionBatchRequest_ };
     var result = voidPurchaseEventUnderLock_(identity.trim(), reason, ss, runtime);
-    if (result.status === 'VOIDED') invalidateDashboardCache_();
+    if (result.status === 'VOIDED' || result.status === 'ALREADY_VOIDED') refreshLegacyPurchaseCache_();
     return result;
   } catch (error) {
     return { status: 'WRITE_UNCERTAIN', reason: error.message, writeCount: 0 };
@@ -1569,11 +2002,16 @@ function correctPurchaseEventUnderLock_(payload, ss, runtime) {
   var replacementRequestKey = 'corr-' + correctionKey;
   var replacementPayload = { transactionType: 'EXPENSE', requestKey: replacementRequestKey,
     expenseItemId: payload.replacement.expenseItemId, paymentStatus: original.PaymentStatus,
-    cashAccountCode: original.CashAccountCode, supplierId: original.SupplierID, input: payload.replacement.input };
+    cashAccountCode: original.CashAccountCode, supplierId: original.PaymentStatus === 'PAID' ? '' : original.SupplierID, input: payload.replacement.input };
   var normalizedReplacement;
   try { normalizedReplacement = normalizePurchaseEventRequest_(replacementPayload); }
   catch (error) { return { status: 'INVALID_REQUEST', reason: 'INVALID_REPLACEMENT_PAYLOAD', writeCount: 0 }; }
   var normalizedText = JSON.stringify(normalizedReplacement);
+  if (runtime.batch && ['POSTED', 'SETTLEMENT_PENDING'].indexOf(original.AccountingStatus) !== -1) {
+    return legacyPostedPurchaseMutation_(ss, original, {
+      key: correctionKey, reason: payload.reason, replacement: normalizedReplacement
+    }, runtime);
+  }
 
   // Validate complete correction relationship integrity
   var integrity = validatePurchaseEventCorrectionIntegrity_(ss, original.EventID, rows);
@@ -1586,16 +2024,21 @@ function correctPurchaseEventUnderLock_(payload, ss, runtime) {
     if (!related || related.NormalizedPayload !== normalizedText) {
       return { status: 'CORRECTION_CONFLICT', reason: 'REPLACEMENT_PAYLOAD_MISMATCH', writeCount: 0 };
     }
+    if (runtime.batch) {
+      try { verifyLegacyPurchaseCanonicalReplay_(ss, related); }
+      catch (error) { return { status: 'CORRECTION_INTEGRITY_CONFLICT', reason: error.message, writeCount: 0 }; }
+    }
     return { status: 'ALREADY_CORRECTED', replacementEventId: integrity.replacementId, writeCount: 0 };
   }
 
   var eligibility = validatePurchaseEventCorrectionEligibility_(original);
   if (eligibility) { eligibility.writeCount = 0; return eligibility; }
-  var downstream = checkPurchaseEventDownstreamEvidence_(ss, original);
+  var downstream = checkPurchaseEventDownstreamEvidence_(ss, original) ||
+    (runtime.batch && checkLegacyPurchaseAccountingEvidence_(ss, original));
   if (downstream) { downstream.writeCount = 0; return downstream; }
 
   var history;
-  try { history = purchaseEventHistory_(rows); }
+  try { history = runtime.batch ? verifiedPurchaseEventIndex_(ss, rows) : purchaseEventHistory_(rows); }
   catch (error) { return { status: 'INVALID_EVENT_STATE', reason: 'CORRUPTED_HISTORY', writeCount: 0 }; }
   if (history[replacementRequestKey]) {
     // Replacement exists but no log relationship — corruption
@@ -1620,6 +2063,42 @@ function correctPurchaseEventUnderLock_(payload, ss, runtime) {
   var lifecycleIdx = headers.indexOf('Lifecycle'), isActiveIdx = headers.indexOf('IsActive');
   afterOriginal[lifecycleIdx] = PURCHASE_EVENT_LIFECYCLE_STATES.CORRECTED;
   afterOriginal[isActiveIdx] = false;
+  if (runtime.batch) {
+    try {
+      var expected = legacyPurchaseCanonicalPreflight_(ss, replacementEvent);
+      var auditOriginal = legacyPurchaseCanonicalAudit_(original, 'CORRECT_VOID_PURCHASE', {
+        reason: payload.reason, replacementId: replacementEvent.EventID,
+        correctionRequestKey: correctionKey, before: beforeOriginal
+      });
+      auditOriginal[0] += '-' + correctionKey;
+      auditOriginal[1] = replacementEvent.CreatedAt;
+      auditOriginal[6] = replacementEvent.CreatedBy;
+      var auditReplacement = legacyPurchaseCanonicalAudit_(replacementEvent, 'CORRECT_CREATE_PURCHASE', {
+        reason: payload.reason, originalId: original.EventID, correctionRequestKey: correctionKey,
+        canonicalID: expected[0], replacement: headers.map(function(header) { return replacementEvent[header]; })
+      });
+      runtime.batch([
+        { range: 'PurchaseEvents', updateRow: originalRow, values: [afterOriginal] },
+        { range: 'PurchaseEvents', values: [purchaseCorrectionRowValues_(replacementEvent, headers)] },
+        { range: 'tabops', values: [expected] },
+        { range: 'Logs', values: [auditOriginal, auditReplacement] }
+      ]);
+      var verified = readCanonicalTable(ss, 'PurchaseEvents', headers);
+      var relationship = validatePurchaseEventCorrectionIntegrity_(ss, original.EventID, verified);
+      var newlyStored = verified.filter(function(row) { return row.EventID === replacementEvent.EventID; });
+      if (!relationship.valid || relationship.replacementId !== replacementEvent.EventID ||
+          relationship.correctionRequestKey !== correctionKey || newlyStored.length !== 1 ||
+          !canonicalEntryRowMatches(purchaseCorrectionRowValues_(newlyStored[0], headers),
+            purchaseCorrectionRowValues_(replacementEvent, headers))) {
+        inventoryReceiptFail_('CORRECTION_READBACK_FAILED');
+      }
+      verifyLegacyPurchaseCanonicalReplay_(ss, newlyStored[0]);
+      return { status: 'CORRECTED', originalEventId: original.EventID, replacementEventId: replacementEvent.EventID,
+        replacementRequestKey: replacementRequestKey, writeCount: 1 };
+    } catch (error) {
+      return { status: 'WRITE_UNCERTAIN', reason: error.message, writeCount: 'UNKNOWN', originalEventId: original.EventID };
+    }
+  }
   var audits = [];
   try {
     var target = sheet.getRange(replacementRow, 1, 1, headers.length);
@@ -1674,9 +2153,9 @@ function correctPurchaseEvent(payload) {
     lock.waitLock(30000); acquired = true;
     var runtime = { flush: function() { SpreadsheetApp.flush(); },
       audit: function() { return { actor: CANONICAL_ENTRY.USER, at: new Date().toISOString() }; },
-      uuid: function() { return Utilities.getUuid(); } };
+      uuid: function() { return Utilities.getUuid(); }, now: function() { return new Date(); }, batch: purchaseCorrectionBatchRequest_ };
     var result = correctPurchaseEventUnderLock_(payload, requireNumlockProductionSpreadsheet(), runtime);
-    if (result.status === 'CORRECTED') invalidateDashboardCache_();
+    if (result.status === 'CORRECTED' || result.status === 'ALREADY_CORRECTED') refreshLegacyPurchaseCache_();
     return result;
   } catch (error) { return { status: 'WRITE_UNCERTAIN', reason: error.message, writeCount: 0 }; }
   finally { if (acquired) lock.releaseLock(); }
@@ -1776,6 +2255,19 @@ function scanPurchaseEventIsActiveEligibility_() {
 
 // Read-only Void status check. Zero writes.
 // Accepts: { eventOrRequestKey: string }
+function legacyPostedPurchaseRecoveryStatus_(ss, eventID) {
+  var contract = TRANSACTION_PRODUCTION_CONTRACT.OPERATIONS;
+  if (!ss.getSheetByName(contract.SHEET)) return null;
+  var matches = readCanonicalTable(ss, contract.SHEET, contract.HEADERS).filter(function(row) {
+    return row.BusinessID === eventID && /^LEGACY_POSTED_PURCHASE_(VOID|CORRECT)$/.test(row.OperationType);
+  });
+  if (matches.length > 1 || matches.length && matches[0].State !== 'COMMITTED') {
+    return { status: 'RECOVERY_REQUIRED', reason: 'LEGACY_PURCHASE_RECEIPT_NOT_COMMITTED',
+      eventId: eventID, operationID: matches.length === 1 ? matches[0].OperationID : '' };
+  }
+  return null;
+}
+
 function lookupPurchaseVoidStatus(payload) {
   try {
     var identity = payload && payload.eventOrRequestKey;
@@ -1792,6 +2284,8 @@ function lookupPurchaseVoidStatus(payload) {
       if (rows[i].EventID === identity || rows[i].RequestKey === identity) { match = rows[i]; break; }
     }
     if (!match) return { status: 'LOOKUP_FAILED', reason: 'NOT_FOUND' };
+    var pending = legacyPostedPurchaseRecoveryStatus_(ss, match.EventID);
+    if (pending) return pending;
     if (match.Lifecycle === PURCHASE_EVENT_LIFECYCLE_STATES.VOIDED && match.IsActive === false) {
       return { status: 'VOID_CONFIRMED', eventId: match.EventID };
     }
@@ -1828,6 +2322,8 @@ function lookupPurchaseCorrectionStatus(payload) {
       if (rows[i].EventID === identity || rows[i].RequestKey === identity) { original = rows[i]; break; }
     }
     if (!original) return { status: 'LOOKUP_FAILED', reason: 'NOT_FOUND' };
+    var pending = legacyPostedPurchaseRecoveryStatus_(ss, original.EventID);
+    if (pending) return pending;
     var integrity = validatePurchaseEventCorrectionIntegrity_(ss, original.EventID, rows);
     if (integrity.replacementId) {
       if (!integrity.valid) return { status: 'CORRECTION_INTEGRITY_CONFLICT', reason: integrity.reason };

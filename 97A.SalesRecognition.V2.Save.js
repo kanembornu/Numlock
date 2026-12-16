@@ -2,7 +2,7 @@
 // (OperationType, RequestKey) lookup -> gates -> freeze plan once (rows,
 // analytical authority snapshots, normalized payload, integrity digest) ->
 // persist OperationPlan IN_PROGRESS + exact ten-field readback -> ONE atomic
-// spreadsheets.batchUpdate (five appendCells subrequests, safe RAW CellData) ->
+// spreadsheets.batchUpdate (appendCells subrequests, safe RAW CellData) ->
 // exact artifact verification -> verified operation commit readback -> DONE.
 // Reuses TransactionOperations (95A) interfaces and the sanitized Sheets REST
 // transport (43); legacy behavior untouched. V2 stays disabled: default config
@@ -183,7 +183,7 @@ function salesRecognitionV2SaveAuthoritySheetOk_(sheet, required, requirePrefix)
 // exact canonical headers before anything else is attempted. Header reads only;
 // never recomputes mutable master rows. Also re-run on resume (stored plan) so a
 // vanished or corrupted surface fails closed before any batch.
-function salesRecognitionV2SaveSchemaGate_(ss) {
+function salesRecognitionV2SaveSchemaGate_(ss, canonicalSales) {
   var t = TRANSACTION_PRODUCTION_CONTRACT, save = SALES_RECOGNITION_V2_SAVE,
     contract = SALES_RECOGNITION_V2_CONTRACT;
   var required = [
@@ -203,12 +203,18 @@ function salesRecognitionV2SaveSchemaGate_(ss) {
     [RECIPE_STANDARD_COST_CONTRACT.SHEET, RECIPE_STANDARD_COST_CONTRACT.HEADERS],
     ["InventoryUOMConversions", BALANCE_FOUNDATION_POLICY.INVENTORY_UOM_CONVERSION_HEADERS]
   ];
-  var bad = [];
+  if (canonicalSales) required.push(["tabsal", CANONICAL_OPERATIONAL_SALE_HEADERS]);
+  var bad = [], salesSchema = null;
   required.forEach(function(entry) {
     var sheet = ss.getSheetByName(entry[0]);
     if (!sheet) { bad.push(entry[0]); return; }
     try {
-      if (entry[2] === "PREFIX_AUTHORITY" || entry[2] === "NAME_AUTHORITY") {
+      if (entry[0] === "tabsal") {
+        salesSchema = canonicalTransactionSchema_(sheet, "SALES");
+        if (salesSchema.name === "SALES_LEGACY") {
+          throw new Error("SALES_V2_AUTHORITY_SCHEMA_NOT_READY");
+        }
+      } else if (entry[2] === "PREFIX_AUTHORITY" || entry[2] === "NAME_AUTHORITY") {
         if (!salesRecognitionV2SaveAuthoritySheetOk_(sheet, entry[1],
             entry[2] === "PREFIX_AUTHORITY")) {
           throw new Error("SALES_V2_AUTHORITY_SCHEMA_NOT_READY");
@@ -218,7 +224,15 @@ function salesRecognitionV2SaveSchemaGate_(ss) {
       }
     } catch (error) { bad.push(entry[0]); }
   });
-  return { status: bad.length ? "FAIL" : "PASS", badSheets: bad };
+  return { status: bad.length ? "FAIL" : "PASS", badSheets: bad, salesSchema: salesSchema };
+}
+
+// A frozen plan may only replay on the layout it was frozen against; a partial
+// migration fails closed before any batch instead of appending a wrong width.
+function salesCanonicalContextMismatch_(plan, schema) {
+  if (!schema || schema.status !== "PASS" || plan.canonicalSales !== true) return false;
+  var actual = !!(schema.salesSchema && schema.salesSchema.context === true);
+  return actual !== (plan.canonicalSalesContext === true);
 }
 
 // Zero-write cohort gate over persisted V2 evidence for the deterministic
@@ -527,13 +541,25 @@ function salesRecognitionV2SavePlan_(input) {
     plan.accounts.money = moneyPolicy.ACCOUNT_CODE;
   }
   // Canonical immutable integrity digest over the plan without the digest key.
+  if (input.canonicalSales === true) plan.canonicalSales = true;
+  if (input.canonicalSalesContext === true) plan.canonicalSalesContext = true;
   plan.planDigest = transactionPayloadHash_(plan);
   return plan;
 }
 
-// The ONE batch's logical ranges: five value ranges, exact write surfaces, in
+// The ONE batch's logical ranges: ordered value ranges, exact write surfaces, in
 // frozen plan order. Feeds both the injected runtime seam and the real
 // spreadsheets.batchUpdate transport.
+function salesRecognitionV2SaveSurfaces_(canonicalSales) {
+  var surfaces = SALES_RECOGNITION_V2_SAVE.WRITE_SURFACES;
+  return canonicalSales === true ? surfaces.concat(["tabsal"]) : surfaces;
+}
+
+function salesRecognitionV2SaveCanonicalRows_(plan) {
+  return canonicalOperationalSaleRows_(plan.lineRows, plan.orderRow, plan.economicDate,
+    plan.savedAt, plan.actor, { context: plan.canonicalSalesContext === true });
+}
+
 function salesRecognitionV2SaveValueRanges_(plan) {
   var save = SALES_RECOGNITION_V2_SAVE, t = TRANSACTION_PRODUCTION_CONTRACT,
     contract = SALES_RECOGNITION_V2_CONTRACT;
@@ -554,8 +580,11 @@ function salesRecognitionV2SaveValueRanges_(plan) {
       return rowValues(row, BALANCE_FOUNDATION_POLICY.BALANCE_LEDGER_HEADERS); }) },
     { range: save.AUDIT_SHEET, values: [rowValues(plan.auditRow, save.AUDIT_HEADERS)] }
   ];
+  if (plan.canonicalSales === true) {
+    ranges.push({ range: "tabsal", values: salesRecognitionV2SaveCanonicalRows_(plan) });
+  }
   if (JSON.stringify(ranges.map(function(range) { return range.range; })) !==
-      JSON.stringify(save.WRITE_SURFACES)) {
+      JSON.stringify(salesRecognitionV2SaveSurfaces_(plan.canonicalSales))) {
     throw new Error("SAVE_SURFACE_MISMATCH");
   }
   return ranges;
@@ -584,14 +613,17 @@ function salesRecognitionV2SaveAppendBlocks_(valueRanges) {
   });
 }
 
-// ONE spreadsheets.batchUpdate body: exactly five appendCells subrequests
+// ONE spreadsheets.batchUpdate body: exactly appendCells subrequests
 // (one per existing write surface, by sheetId), fields=userEnteredValue, RAW
 // CellData only. Throws before issuing any request if a sheetId is missing, so
 // the batch is rejected atomically rather than partially.
 function salesRecognitionV2SaveBatchBody_(valueRanges, sheetIds) {
-  var save = SALES_RECOGNITION_V2_SAVE;
   var blocks = salesRecognitionV2SaveAppendBlocks_(valueRanges);
-  if (blocks.length !== save.WRITE_SURFACES.length) throw new Error("SAVE_SURFACE_MISMATCH");
+  var canonicalSales = blocks.some(function(block) { return block.sheet === "tabsal"; });
+  if (JSON.stringify(blocks.map(function(block) { return block.sheet; })) !==
+      JSON.stringify(salesRecognitionV2SaveSurfaces_(canonicalSales))) {
+    throw new Error("SAVE_SURFACE_MISMATCH");
+  }
   var requests = blocks.map(function(block) {
     var sheetId = sheetIds[block.sheet];
     if (typeof sheetId !== "number" || !isFinite(sheetId)) {
@@ -621,7 +653,7 @@ function salesRecognitionV2SaveBounds_(plan) {
     range.values.forEach(function(row) { cells += row.length; });
   });
   var sentinel = {};
-  save.WRITE_SURFACES.forEach(function(name) { sentinel[name] = 2147483647; });
+  salesRecognitionV2SaveSurfaces_(plan.canonicalSales).forEach(function(name) { sentinel[name] = 2147483647; });
   var body;
   try { body = salesRecognitionV2SaveBatchBody_(ranges, sentinel); }
   catch (error) { return { ok: false, detail: "UNSAFE_BATCH:" + error.message }; }
@@ -1008,6 +1040,13 @@ function salesRecognitionV2SaveInspect_(plan, ss) {
     }
   });
   // ---- Own-identity matches ----
+  var canonicalSalesPresent = false;
+  if (plan.canonicalSales === true) {
+    try {
+      canonicalSalesPresent = inspectCanonicalOrderLineRows_(ss,
+        salesRecognitionV2SaveCanonicalRows_(plan), missing, conflicts);
+    } catch (error) { return { state: "UNKNOWN", detail: "READBACK_FAILED:" + error.message }; }
+  }
   var orderMatches = orders.filter(function(row) { return row.OrderID === plan.orderID; });
   var lineMatches = lines.filter(function(row) { return row.OrderID === plan.orderID; });
   var eventMatches = events.filter(function(row) { return row.OrderID === plan.orderID; });
@@ -1037,7 +1076,7 @@ function salesRecognitionV2SaveInspect_(plan, ss) {
   }
   var auditById = audits.filter(function(row) { return row.AuditID === plan.auditID; });
   var auditByOperation = audits.filter(function(row) { return row.OperationID === plan.operationID; });
-  var present = orderMatches.length || lineMatches.length || eventMatches.length ||
+  var present = canonicalSalesPresent || orderMatches.length || lineMatches.length || eventMatches.length ||
     journalBySource.length || journalById.length || auditById.length || auditByOperation.length ||
     moneyBySource.length || moneyById.length;
   if (!present) {
@@ -1303,10 +1342,11 @@ function salesRecognitionV2SaveResume_(operation, hash, normalized, runtime) {
       recognitionID: plan.recognitionID, journalID: plan.journalID, auditID: plan.auditID });
   }
   // Stored bounds + schema re-check (headers/sizes only, no master rows).
-  var schema = salesRecognitionV2SaveSchemaGate_(runtime.spreadsheet);
-  if (schema.status !== "PASS") {
+  var schema = salesRecognitionV2SaveSchemaGate_(runtime.spreadsheet, plan.canonicalSales);
+  if (schema.status !== "PASS" || salesCanonicalContextMismatch_(plan, schema)) {
     return outcome(save.STATUS.RECOVERY_REQUIRED, { code: codes.SCHEMA_NOT_READY,
-      detail: schema.badSheets.join(","),
+      detail: schema.badSheets.concat(
+        schema.status === "PASS" ? ["tabsal"] : []).join(","),
       recognitionID: plan.recognitionID, journalID: plan.journalID, auditID: plan.auditID });
   }
   var bounds = salesRecognitionV2SaveBounds_(plan);
@@ -1405,9 +1445,15 @@ function salesRecognitionV2SaveNewIntent_(normalized, hash, runtime) {
     return outcome(save.STATUS.REFUSED, { code: singleCommit.code,
       detail: singleCommit.detail || "" });
   }
-  var schema = salesRecognitionV2SaveSchemaGate_(runtime.spreadsheet);
+  var schema = salesRecognitionV2SaveSchemaGate_(runtime.spreadsheet, runtime.canonicalSales);
   if (schema.status !== "PASS") {
     return outcome(save.STATUS.REFUSED, { code: codes.SCHEMA_NOT_READY, detail: schema.badSheets.join(",") });
+  }
+  var canonicalSalesContext = runtime.canonicalSales === true &&
+    !!(schema.salesSchema && schema.salesSchema.context === true);
+  if (schema.status === "PASS" && schema.salesSchema && schema.salesSchema.context === true &&
+      !runtime.canonicalSalesContext) {
+    return outcome(save.STATUS.REFUSED, { code: codes.SCHEMA_NOT_READY, detail: "tabsal" });
   }
   var accountRows;
   try { accountRows = readCanonicalTable(runtime.spreadsheet, "Accounts", CASH_SCHEMA_MIGRATION.ACCOUNTS_HEADERS); }
@@ -1479,7 +1525,8 @@ function salesRecognitionV2SaveNewIntent_(normalized, hash, runtime) {
     plan = salesRecognitionV2SavePlan_({ normalized: normalized, hash: hash, order: order,
       config: config, authority: authority, actor: runtime.actor(), now: now,
       economicDate: economicDate, operationID: operationID,
-      composedMoney: singleCommit.composedMoney });
+      composedMoney: singleCommit.composedMoney, canonicalSales: runtime.canonicalSales,
+      canonicalSalesContext: canonicalSalesContext });
   } catch (error) {
     return outcome(save.STATUS.REFUSED, Object.assign({ code: error.code || codes.AUTHORITY_SNAPSHOT_MISMATCH,
       field: error.field || "", detail: error.message }, base));
@@ -1584,6 +1631,7 @@ function salesRecognitionV2SaveRuntime_() {
   var ss = requireNumlockProductionSpreadsheet();
   var runtime = {
     spreadsheet: ss,
+    canonicalSales: true,
     lock: LockService.getScriptLock(),
     now: function() { return new Date(); },
     actor: function() { return Session.getActiveUser().getEmail() || CANONICAL_ENTRY.USER; },
@@ -1603,8 +1651,8 @@ function salesRecognitionV2SaveRuntime_() {
 // Resolve the five write-surface sheetIds from spreadsheet metadata (read-only)
 // through the sanitized transport. Identity mismatch or any missing sheetId
 // throws BEFORE the batchUpdate is issued: atomic rejection, no partial batch.
-function salesRecognitionV2SaveSheetIdsRequest_() {
-  var save = SALES_RECOGNITION_V2_SAVE;
+function salesRecognitionV2SaveSheetIdsRequest_(canonicalSales) {
+  var surfaces = salesRecognitionV2SaveSurfaces_(canonicalSales);
   var response = inventoryReceiptMigrationRequest_("get",
     "?fields=" + encodeURIComponent("spreadsheetId,sheets.properties(sheetId,title)"));
   if (!response || response.spreadsheetId !== NUMLOCK_PRODUCTION_STORAGE_POLICY.SPREADSHEET_ID) {
@@ -1613,12 +1661,12 @@ function salesRecognitionV2SaveSheetIdsRequest_() {
   var ids = {};
   (response.sheets || []).forEach(function(sheet) {
     var properties = sheet && sheet.properties;
-    if (properties && save.WRITE_SURFACES.indexOf(properties.title) !== -1 &&
+    if (properties && surfaces.indexOf(properties.title) !== -1 &&
         typeof properties.sheetId === "number") {
       ids[properties.title] = properties.sheetId;
     }
   });
-  var missing = save.WRITE_SURFACES.filter(function(name) { return typeof ids[name] !== "number"; });
+  var missing = surfaces.filter(function(name) { return typeof ids[name] !== "number"; });
   if (missing.length) throw new Error("SHEET_ID_UNAVAILABLE:" + missing.join(","));
   return ids;
 }
@@ -1627,11 +1675,13 @@ function salesRecognitionV2SaveSheetIdsRequest_() {
 // appendCells subrequests (safe RAW CellData, userEnteredValue only) over the
 // existing write surfaces. Reuses the sanitized migration transport
 // (43.Inventory.Receipt.Migration.js signature: method, suffix, body); never
-// logs tokens. The single batchUpdate is atomic (all five subrequests or none);
+// logs tokens. The single batchUpdate is atomic (all subrequests or none);
 // intent/batch/readback/commit remain multistep — no database-global
 // atomicity is claimed.
 function salesRecognitionV2SaveBatchRequest_(valueRanges) {
-  var sheetIds = salesRecognitionV2SaveSheetIdsRequest_();
+  var sheetIds = salesRecognitionV2SaveSheetIdsRequest_(valueRanges.some(function(range) {
+    return range.range === "tabsal";
+  }));
   var body = salesRecognitionV2SaveBatchBody_(valueRanges, sheetIds);
   return inventoryReceiptMigrationRequest_("post", ":batchUpdate", body);
 }

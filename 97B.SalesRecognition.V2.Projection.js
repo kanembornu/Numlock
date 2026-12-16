@@ -96,7 +96,9 @@ function salesProjectionNumber_(value) {
 // record; any read error becomes a SOURCE_READ_FAILED issue, never a throw.
 function readRecognizedSalesProjectionSources_(ss) {
   var issues = [], presence = {}, rows = {};
+  var materialized = hasCanonicalReadContext_(ss, "tabsal", CANONICAL_OPERATIONAL_SALE_HEADERS, "SaleReadContext");
   SALES_RECOGNITION_PROJECTION.SHEETS.forEach(function(name) {
+    if (materialized && (name === "Orders" || name === "OrderLines")) return;
     var sheet = null;
     try { sheet = ss && typeof ss.getSheetByName === "function" ? ss.getSheetByName(name) : null; }
     catch (error) { sheet = null; }
@@ -116,6 +118,14 @@ function readRecognizedSalesProjectionSources_(ss) {
         name, "", error.message, true));
     }
   });
+  if (materialized) {
+    if (!presence.tabsal.present || presence.tabsal.readFailed) throw new Error("CANONICAL_SALES_STORAGE_UNAVAILABLE");
+    var canonical = readCanonicalOrderFacts_(rows.tabsal);
+    ["Orders", "OrderLines"].forEach(function(name) {
+      rows[name] = canonical[name];
+      presence[name] = { present: true, rowCount: rows[name].length };
+    });
+  }
   return { presence: presence, rows: rows, issues: issues };
 }
 
@@ -315,6 +325,76 @@ function salesProjectionBuildPreV2_(order, context) {
 
 // V2 committed verification: event + COMMITTED operation + audit + SRV2J-
 // journal exact linkage. SnapshotJSON drives committed history amounts.
+// V816 wrote DONE receipts against SAL-V2 business IDs. Verify that
+// specific contract and all of its recorded effects before recognition.
+function salesProjectionVerifyV816Create_(operation, event, sources) {
+  function hash(text) {
+    return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text, Utilities.Charset.UTF_8)
+      .map(function(value) { return ("0" + (value & 255).toString(16)).slice(-2); }).join("");
+  }
+  function matches(actual, expected) {
+    return Object.keys(expected).every(function(key) {
+      var seen = actual[key], wanted = expected[key];
+      if (typeof wanted === "boolean") return seen === wanted || String(seen).toUpperCase() === String(wanted).toUpperCase();
+      if (wanted === "" && (key === "HPP" || key === "HJ")) return String(seen || "").trim() === "";
+      return expenseSingleCommitFieldEqual_(seen, wanted);
+    });
+  }
+  try {
+    var plan = JSON.parse(operation.OperationPlan), payload = plan.payload;
+    var opID = "V816-S-" + hash(JSON.stringify(payload.requestKey));
+    var suffix = hash(JSON.stringify(opID));
+    var payloadHash = hash(JSON.stringify(payload));
+    if (operation.State !== "DONE" || operation.LastError !== "" || plan.version !== 2 ||
+        operation.OperationID !== opID || plan.operationID !== opID ||
+        operation.OperationType !== plan.operationType || operation.RequestKey !== payload.requestKey ||
+        operation.BusinessID !== "SAL-V2-" + suffix || plan.businessID !== operation.BusinessID ||
+        event.OrderID !== "ORD-" + suffix || event.OperationID !== opID ||
+        event.EventType !== "RECOGNITION" || plan.payloadHash !== payloadHash ||
+        operation.PayloadHash !== payloadHash + ":" + hash(operation.OperationPlan) ||
+        !expenseSingleCommitFieldEqual_(operation.CreatedAt, plan.at) ||
+        !expenseSingleCommitFieldEqual_(operation.UpdatedAt, plan.at)) return false;
+
+    var orderDate = new Date(payload.saleDate + "T00:00:00.000Z");
+    var frozen = plan.frozenMaster.authority;
+    var order = prepareOperationalOrder(payload, frozen, {
+      now: function() { return orderDate; }, actor: function() { return plan.actor; },
+      uuid: function() { return suffix; }, orderSequence: function() { return suffix; }
+    });
+    var recognition = salesRecognitionV2SavePlan_({
+      order: order, authority: frozen, now: new Date(plan.at), actor: plan.actor,
+      economicDate: payload.saleDate, operationID: opID, hash: payloadHash,
+      normalized: { requestKey: payload.requestKey, orderType: payload.orderType, lines: payload.lines },
+      config: { activationID: "V816_CANONICAL_SALE_PRODUCTION" }, composedMoney: true
+    });
+    var expected = {
+      tabsal: [{ ID_Trx: plan.businessID, OrderID: event.OrderID, Source: "V816_V2",
+        Tanggal: payload.saleDate, ID_Prod: "", Tipe: "", Qty: "", HPP: "", HJ: "",
+        IsActive: true, CreatedAt: plan.at, CreatedBy: plan.actor, UpdatedAt: "", UpdatedBy: "", SchemaVersion: 2 }],
+      Orders: [recognition.orderRow], OrderLines: recognition.lineRows,
+      SalesRecognitionEvents: [recognition.eventRow], SalesRecognitionAudits: [recognition.auditRow],
+      BalanceLedger: recognition.journalRows.concat(recognition.moneyRows),
+      Logs: [{ ID_Log: "LOG-" + opID, Timestamp: plan.at, Level: "INFO", Module: "TransactionV2",
+        Action: "CREATE_SALE", RecordID: plan.businessID, User: plan.actor, Message: "V816 canonical sale v2.",
+        Metadata: JSON.stringify({ operationID: opID, orderID: event.OrderID, payloadHash: payloadHash }) }]
+    };
+    if (!matches(event, recognition.eventRow)) return false;
+    var keys = { tabsal: "ID_Trx", Orders: "OrderID", OrderLines: "OrderLineID",
+      SalesRecognitionEvents: "RecognitionID", SalesRecognitionAudits: "AuditID",
+      BalanceLedger: "LineID", Logs: "ID_Log" };
+    if (Object.keys(plan.rows).length !== Object.keys(keys).length) return false;
+    return Object.keys(keys).every(function(table) {
+      var key = keys[table], planned = plan.rows[table], required = expected[table];
+      if (!Array.isArray(planned) || planned.length !== required.length) return false;
+      return required.every(function(row, index) {
+        if (!matches(planned[index], row)) return false;
+        var actual = (sources[table] || []).filter(function(candidate) { return candidate[key] === row[key]; });
+        return actual.length === 1 && matches(actual[0], row);
+      });
+    });
+  } catch (error) { return false; }
+}
+
 function salesProjectionVerifyV2Event_(row, context) {
   var iss = SALES_RECOGNITION_PROJECTION.ISSUES, contract = SALES_RECOGNITION_V2_CONTRACT,
     save = SALES_RECOGNITION_V2_SAVE;
@@ -361,13 +441,15 @@ function salesProjectionVerifyV2Event_(row, context) {
       "operation count=" + operations.length, true) };
   }
   var operation = operations[0];
-  if (SALES_RECOGNITION_V2_RECOGNITION_OPERATION_TYPES.indexOf(
+  var compatible = operation.OperationType === "V816_SALE_V2_CREATE";
+  if (compatible ? !salesProjectionVerifyV816Create_(operation, row, context.sources.rows) :
+      SALES_RECOGNITION_V2_RECOGNITION_OPERATION_TYPES.indexOf(
         String(operation.OperationType || "")) === -1 ||
       String(operation.BusinessID || "") !== String(row.OrderID || "")) {
     return { status: "INTEGRITY_CONFLICT", issue: salesProjectionIssue_(
       iss.INCOMPLETE_V2_RECOGNITION, identity, "V2", "operation linkage mismatch", false) };
   }
-  if (String(operation.State || "").trim() !== "COMMITTED") {
+  if (!compatible && String(operation.State || "").trim() !== "COMMITTED") {
     return { status: "RECOVERY_REQUIRED", issue: salesProjectionIssue_(
       iss.RECOVERY_REQUIRED_V2, identity, "V2",
       "operation State=" + operation.State, true) };

@@ -18,9 +18,12 @@ function canonicalLifecycleLedgerSpec(transactionId) {
   throw canonicalEntryError("TRANSACTION_NOT_FOUND", "Transaction was not found.", "transactionId");
 }
 
-function findCanonicalLifecycleRecord(ss, transactionId) {
+function findCanonicalLifecycleRecord(ss, transactionId, readOnly) {
   var spec = canonicalLifecycleLedgerSpec(transactionId), sheet = ss.getSheetByName(spec.sheetName);
-  requireCanonicalHeaders(sheet, spec.headers);
+  var extended = readOnly && (spec.type === "SALES"
+    ? hasCanonicalReadContext_(ss, "tabsal", CANONICAL_OPERATIONAL_SALE_HEADERS, "SaleReadContext")
+    : hasCanonicalReadContext_(ss, "tabops", CANONICAL_PURCHASE_HEADERS, "PurchaseReadContext"));
+  if (!extended) requireCanonicalTransactionHeaders_(sheet, spec.headers);
   var values = sheet.getDataRange().getValues(), found = null;
   for (var index = 1; index < values.length; index++) {
     if (String(values[index][0]) !== String(transactionId)) continue;
@@ -149,34 +152,30 @@ function requireSingleCommitCorrectionRoute_(ss, transactionId) {
   }
 }
 
+function buildCanonicalPurchaseDetail_(id, sourceRows, projected) {
+  var matches = sourceRows.filter(function(row) { return row.EventID === id; });
+  var details = projected.filter(function(row) { return row.id === id; });
+  if (matches.length !== 1 || details.length !== 1) {
+    throw canonicalEntryError("TRANSACTION_NOT_FOUND", "Transaction was not found.", "transactionId");
+  }
+  var payload = JSON.parse(matches[0].NormalizedPayload);
+  if (!payload.input) throw canonicalEntryError("WRITE_FAILED", "Purchase correction detail is incomplete.", null);
+  return Object.assign({}, details[0], { correctionInput: payload.input, supplierID: String(matches[0].SupplierID || "") });
+}
+
 function getCanonicalTransactionDetail(transactionId) {
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var id = String(transactionId || "").trim();
     var detail;
     if (id.indexOf("PE-") === 0) {
-      // Purchase Correct loads this endpoint directly, without the list snapshot.
-      // Reuse the validated Purchase projection and its server-derived cohort.
-      var purchases = readPurchaseEventTransactionRows_(ss).filter(function(row) {
-        return row.id === id;
-      });
-      if (purchases.length !== 1) {
-        throw canonicalEntryError("TRANSACTION_NOT_FOUND", "Transaction was not found.", "transactionId");
-      }
-      detail = purchases[0];
-      // Preserve the original normalized metadata for a price-only replacement.
-      var originalRows = readCanonicalTable(ss, PURCHASE_EVENT_POLICY.sheet, PURCHASE_EVENT_POLICY.headers)
-        .filter(function(row) { return row.EventID === id; });
-      if (originalRows.length !== 1) throw canonicalEntryError("TRANSACTION_NOT_FOUND", "Purchase detail is ambiguous.", "transactionId");
-      var originalPayload = JSON.parse(originalRows[0].NormalizedPayload);
-      if (!originalPayload.input) throw canonicalEntryError("WRITE_FAILED", "Purchase correction detail is incomplete.", null);
-      detail.correctionInput = originalPayload.input;
-      detail.supplierID = String(originalRows[0].SupplierID || "");
+      var purchaseRows = readPrimaryPurchaseEvents_(ss);
+      detail = buildCanonicalPurchaseDetail_(id, purchaseRows, readPurchaseEventTransactionRows_(ss, purchaseRows));
     } else if (isSalesRecognitionOrderIdentity_(id)) {
       // U4: order-backed Sales resolve from the shared U3 projection only.
       detail = buildSalesRecognitionOrderDetail_(id, buildRecognizedSalesProjectionFromSpreadsheet_(ss));
     } else {
-      detail = normalizeCanonicalLifecycleDetail(findCanonicalLifecycleRecord(ss, id), ss);
+      detail = normalizeCanonicalLifecycleDetail(findCanonicalLifecycleRecord(ss, id, true), ss);
       if (id.indexOf("SAL-") === 0) {
         attachSalesRecognitionLegacyMetadata_(detail, buildRecognizedSalesProjectionFromSpreadsheet_(ss));
       }
@@ -192,7 +191,7 @@ function getCanonicalTransactionDetails(transactionIds) {
     ids.forEach(function(id) {
       var value = String(id || "").trim();
       if (!value || unique[value]) return;
-      if (!isSalesRecognitionOrderIdentity_(value)) canonicalLifecycleLedgerSpec(value);
+      if (!isSalesRecognitionOrderIdentity_(value) && value.indexOf("PE-") !== 0) canonicalLifecycleLedgerSpec(value);
       unique[value] = true;
       ordered.push(value);
     });
@@ -237,7 +236,11 @@ function getCanonicalTransactionDetails(transactionIds) {
           });
       } catch (error) { singleCommitIds = {}; }
     }
+    var hasPurchases = ordered.some(function(id) { return id.indexOf("PE-") === 0; });
+    var purchaseRows = hasPurchases ? readPrimaryPurchaseEvents_(ss) : [];
+    var purchases = hasPurchases ? readPurchaseEventTransactionRows_(ss, purchaseRows) : [];
     var details = ordered.map(function(id) {
+      if (id.indexOf("PE-") === 0) return buildCanonicalPurchaseDetail_(id, purchaseRows, purchases);
       if (isSalesRecognitionOrderIdentity_(id)) {
         return buildSalesRecognitionOrderDetail_(id, projection);
       }
@@ -373,6 +376,12 @@ function persistCanonicalCorrection_(ss, original, replacement, reason, timestam
       CANONICAL_ENTRY.SOURCE, true, timestamp, CANONICAL_ENTRY.USER, "", ""]
     : [id, timestamp, replacement.expenseItemId, replacement.amount, CANONICAL_ENTRY.SOURCE, true,
       timestamp, CANONICAL_ENTRY.USER, "", ""];
+  // The lifecycle writer emits the exact width of the recognized contract:
+  // legacy, operational, or materialized (context left blank for a manual
+  // correction because no order/purchase evidence is materialized here).
+  replacementValues = canonicalEntryWriteValues_(
+    canonicalTransactionSchema_(ledger, original.spec.type === "SALES" ? "SALES" : "PURCHASE"),
+    replacementValues);
   var replacementRow = ledger.getLastRow() + 1, afterOriginal = before.slice(), audits = [];
   afterOriginal[activeIndex] = false; afterOriginal[updatedAtIndex] = timestamp; afterOriginal[updatedAtIndex + 1] = CANONICAL_ENTRY.USER;
   try {

@@ -144,11 +144,41 @@ function buildTransactionsPageResult(rows, requestedPage, pageSize) {
   };
 }
 
+// Historical tabops purchase rows are addressable by ID, but the list should
+// display the matching PurchaseEvent once when its exact migration link exists.
+function linkedPurchaseTransactionIds_(ss, purchases) {
+  var ids = Object.create(null);
+  if (!purchases.length || !ss.getSheetByName("PrimaryTransactionLinks")) return ids;
+  var eventIds = Object.create(null), sourceCounts = Object.create(null), targetCounts = Object.create(null);
+  purchases.forEach(function(row) { eventIds[row.id] = true; });
+  var links = readCanonicalTable(ss, "PrimaryTransactionLinks",
+    ["TransactionID", "TransactionType", "SourceSheet", "SourceID"]).filter(function(link) {
+      return link.SourceSheet === "PurchaseEvents" && link.TransactionType === "PURCHASE" &&
+        !!link.SourceID && !!link.TransactionID;
+    });
+  links.forEach(function(link) {
+    sourceCounts[link.SourceID] = (sourceCounts[link.SourceID] || 0) + 1;
+    targetCounts[link.TransactionID] = (targetCounts[link.TransactionID] || 0) + 1;
+  });
+  links.forEach(function(link) {
+    if (eventIds[link.SourceID] && sourceCounts[link.SourceID] === 1 &&
+        targetCounts[link.TransactionID] === 1) ids[link.TransactionID] = true;
+  });
+  return ids;
+}
+
 function getTransactionsPeriodRows(range) {
   // Cached DTOs cannot attest current Purchase history or repair metadata.
-  var purchases = readPurchaseEventTransactionRows_(requireNumlockProductionSpreadsheet());
+  var ss = requireNumlockProductionSpreadsheet();
+  var purchases = readPurchaseEventTransactionRows_(ss);
   var cache = CacheService.getScriptCache();
-  var prefix = ["transactions-period-v3", getDashboardCacheRevision(), range.startDate, range.endDate].join("|");
+  // A cache warmed before materialization must not supply order facts after activation.
+  var salesReadBasis = hasCanonicalReadContext_(ss, "tabsal", CANONICAL_OPERATIONAL_SALE_HEADERS, "SaleReadContext")
+    ? "materialized" : "compatible";
+  var purchaseReadBasis = hasCanonicalReadContext_(ss, "tabops", CANONICAL_PURCHASE_HEADERS, "PurchaseReadContext")
+    ? "materialized" : "compatible";
+  var prefix = ["transactions-period-v5", getDashboardCacheRevision(), salesReadBasis, purchaseReadBasis,
+    range.startDate, range.endDate].join("|");
   var metaKey = prefix + "|meta";
   var cachedMeta = cache.get(metaKey);
   if (cachedMeta) {
@@ -168,13 +198,13 @@ function getTransactionsPeriodRows(range) {
     }
   }
 
-  var ss = requireNumlockProductionSpreadsheet();
   var canonicalData = getCanonicalTransactionData(ss);
+  var linkedPurchases = linkedPurchaseTransactionIds_(ss, purchases);
   var lifecycleRecords = filterTransactionsByDateRange(canonicalData.lifecycleRecords || [], range);
   var lifecycleSales = [];
   var lifecycleNonSales = lifecycleRecords.filter(function(record) {
     if (record.transactionType === "Sales") { lifecycleSales.push(record); return false; }
-    return true;
+    return !(record.source === "V816_HISTORY" && linkedPurchases[record.id]);
   });
   var periodRows = buildLifecycleTransactionRows(lifecycleNonSales.slice().reverse());
   // U4: Sales rows come from the ONE shared U3 Recognized Sales Projection.

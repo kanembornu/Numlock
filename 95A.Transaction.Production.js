@@ -155,6 +155,37 @@ function createTransactionSpreadsheetRepository(ss) {
         else if (!exactMatches(existingLines[planned.OrderLineID], planned, contracts.ORDER_LINES.HEADERS)) throw transactionOperationalError_("ORDER_LINE_IDENTITY_CONFLICT", "OrderLineID"); });
       SpreadsheetApp.flush(); return order;
     },
+    preparedCanonicalSheet: function() {
+      var sheet = ss.getSheetByName("tabsal");
+      requireCanonicalHeaders(sheet, CANONICAL_OPERATIONAL_SALE_HEADERS);
+      return sheet;
+    },
+    verifyPreparedCanonicalOrder: function(order, allowAppend) {
+      var sheet = this.preparedCanonicalSheet();
+      var recorded = new Date(order.CreatedAt);
+      var date = Utilities.formatDate(recorded, CANONICAL_ENTRY.TIMEZONE, "yyyy-MM-dd");
+      var expected = order.Lines.map(function(line) {
+        return canonicalOperationalSaleRow_({
+          OrderLineID: line.OrderLineID, OrderID: order.OrderID, ProductID: line.productID,
+          Tipe: line.tipe, Qty: line.qty, UnitHppSnapshot: line.unitHppSnapshot,
+          SellingPriceSnapshot: line.sellingPriceSnapshot
+        }, date, recorded.toISOString(), order.CreatedBy);
+      });
+      var missing = [], conflicts = [];
+      inspectCanonicalOrderLineRows_(ss, expected, missing, conflicts);
+      if (conflicts.length) throw new Error("ORDER_CANONICAL_IDENTITY_CONFLICT");
+      if (!missing.length) return;
+      if (!allowAppend) throw new Error("ORDER_CANONICAL_READBACK_INCOMPLETE");
+      var absent = expected.filter(function(row) {
+        return missing.indexOf("CANONICAL_SALE_MISSING:" + row[0]) !== -1;
+      });
+      sheet.getRange(sheet.getLastRow() + 1, 1, absent.length,
+        CANONICAL_OPERATIONAL_SALE_HEADERS.length).setValues(absent);
+      SpreadsheetApp.flush();
+      missing = []; conflicts = [];
+      inspectCanonicalOrderLineRows_(ss, expected, missing, conflicts);
+      if (missing.length || conflicts.length) throw new Error("ORDER_CANONICAL_READBACK_INCOMPLETE");
+    },
     updateOrder: function(order) { var current = rows("ORDERS").filter(function(row) { return row.OrderID === order.OrderID; }); if (current.length !== 1) throw new Error("ORDER_NOT_FOUND");
       sheets.ORDERS.getRange(current[0].sourceRowIndex + 1, 1, 1, contracts.ORDERS.HEADERS.length).setValues([contracts.ORDERS.HEADERS.map(function(h) { return order[h]; })]); SpreadsheetApp.flush(); return order; },
     createPayment: function(payment) { var existing = rows("PAYMENTS"); if (existing.some(function(row) { return row.PaymentID === payment.PaymentID || row.OrderID === payment.OrderID && row.Status === "SUCCESS"; })) throw transactionOperationalError_("SECOND_PAYMENT_REFUSED", "OrderID"); append("PAYMENTS", payment); SpreadsheetApp.flush(); return payment; }
@@ -191,6 +222,7 @@ function transactionProductionRuntime_() {
     now: function() { return new Date(); }, uuid: function() { return Utilities.getUuid(); }, flush: function() { SpreadsheetApp.flush(); },
     orderSequence: function() { return Utilities.formatDate(new Date(), CANONICAL_ENTRY.TIMEZONE, "yyyyMMddHHmmss") + "-" + Utilities.getUuid().replace(/-/g, "").slice(0, 4); },
     actor: function() { return Session.getActiveUser().getEmail() || CANONICAL_ENTRY.USER; },
+    invalidate: function() { invalidateDashboardCache_(); },
     settle: function(request) { return runCashSettleAndPersist(request); } };
   Object.defineProperty(runtime, "repository", { configurable: true, enumerable: true, get: function() {
     var repository = createTransactionSpreadsheetRepository(ss);
@@ -233,20 +265,66 @@ function transactionStableBusinessID_(prefix) { return transactionStableBootstra
 function createDurableOperationalOrder_(payload, authority, runtime, repository) {
   var requestKey = transactionOperationalText_(payload && payload.requestKey, "REQUEST_KEY_REQUIRED", "requestKey");
   var normalized = { orderType: payload.orderType, lines: (payload.lines || []).map(function(line) { return { productID: line.productID, productVariantID: line.productVariantID, qty: line.qty }; }) };
-  var hash = transactionPayloadHash_(normalized), orderID = transactionStableBusinessID_("ORD-", "ORDER_CREATE", requestKey), now = runtime.now();
-  var deterministic = { now: function() { return now; }, uuid: function() { return orderID.slice(4); }, orderSequence: function() { return orderID.slice(4); }, actor: runtime.actor };
-  var order = prepareOperationalOrder(normalized, authority, deterministic); order.OrderID = orderID; order.OrderNumber = orderID;
-  order.Lines.forEach(function(line, index) { line.OrderLineID = transactionStableBusinessID_("OL-", orderID, String(index + 1)); });
-  var operation = transactionResolveOperation_(repository, "ORDER_CREATE", requestKey, hash, orderID, order, now);
+  var hash = transactionPayloadHash_(normalized);
+  var orderID = transactionStableBusinessID_("ORD-", "ORDER_CREATE", requestKey);
+  var operation = repository.findOperation("ORDER_CREATE", requestKey);
+  if (!operation) {
+    var now = runtime.now();
+    var deterministic = { now: function() { return now; }, uuid: function() { return orderID.slice(4); },
+      orderSequence: function() { return orderID.slice(4); }, actor: runtime.actor };
+    var order = prepareOperationalOrder(normalized, typeof authority === "function" ? authority() : authority, deterministic);
+    order.OrderID = orderID; order.OrderNumber = orderID;
+    order.Lines.forEach(function(line, index) {
+      line.OrderLineID = transactionStableBusinessID_("OL-", orderID, String(index + 1));
+    });
+    if (typeof repository.preparedCanonicalSheet === "function") {
+      repository.preparedCanonicalSheet();
+      order.canonicalOrderDigest = transactionPayloadHash_(JSON.parse(JSON.stringify(order)));
+    }
+    operation = transactionResolveOperation_(repository, "ORDER_CREATE", requestKey, hash, orderID, order, now);
+  }
+  if (operation.PayloadHash !== hash || operation.BusinessID !== orderID) {
+    throw transactionOperationalError_("OPERATION_PAYLOAD_CONFLICT", "requestKey");
+  }
   if (runtime.crash) runtime.crash("ORDER_AFTER_INTENT");
-  var committed = repository.findOrder(orderID); if (operation.State === "COMMITTED") { if (!committed) throw new Error("COMMITTED_ORDER_MISSING"); return committed; }
-  order = JSON.parse(operation.OperationPlan);
-  repository.createOrder(order);
-  if (runtime.crash) runtime.crash("ORDER_AFTER_PERSIST");
-  var readback = repository.findOrder(orderID), expected = transactionOperationalMap_(order.Lines, "OrderLineID"), actual = transactionOperationalMap_(readback && readback.Lines, "OrderLineID");
-  if (!readback || Object.keys(actual).length !== order.Lines.length || Object.keys(expected).some(function(id) { return !actual[id] || actual[id].ProductVariantID !== expected[id].productVariantID || Number(actual[id].SellingPriceSnapshot) !== Number(expected[id].sellingPriceSnapshot) || actual[id].RecipeVersionID !== expected[id].recipeVersionID; })) throw new Error("ORDER_READBACK_INCOMPLETE");
-  if (runtime.crash) runtime.crash("ORDER_BEFORE_COMMIT");
-  transactionCommitOperation_(repository, operation, runtime.now()); return readback;
+  return finishPreparedOrder_(operation, runtime, repository);
+}
+
+function finishPreparedOrder_(operation, runtime, repository) {
+  if (operation.State !== "COMMITTED" && operation.State !== "IN_PROGRESS") throw new Error("ORDER_OPERATION_STATE_INVALID");
+  var order = JSON.parse(operation.OperationPlan);
+  if (!order || order.OrderID !== operation.BusinessID || !Array.isArray(order.Lines) || !order.Lines.length) {
+    throw new Error("ORDER_OPERATION_PLAN_INVALID");
+  }
+  var digest = order.canonicalOrderDigest;
+  if (digest) {
+    delete order.canonicalOrderDigest;
+    if (transactionPayloadHash_(order) !== digest) throw new Error("ORDER_OPERATION_PLAN_INVALID");
+  }
+  var committed = operation.State === "COMMITTED";
+  if (!committed) {
+    repository.createOrder(order);
+    if (runtime.crash) runtime.crash("ORDER_AFTER_PERSIST");
+  }
+  var readback = repository.findOrder(order.OrderID);
+  var expected = transactionOperationalMap_(order.Lines, "OrderLineID");
+  var actual = transactionOperationalMap_(readback && readback.Lines, "OrderLineID");
+  if (!readback || Object.keys(actual).length !== order.Lines.length ||
+      Object.keys(expected).some(function(id) {
+        return !actual[id] || actual[id].ProductVariantID !== expected[id].productVariantID ||
+          Number(actual[id].SellingPriceSnapshot) !== Number(expected[id].sellingPriceSnapshot) ||
+          actual[id].RecipeVersionID !== expected[id].recipeVersionID;
+      })) throw new Error("ORDER_READBACK_INCOMPLETE");
+  if (digest) repository.verifyPreparedCanonicalOrder(order, !committed);
+  if (!committed) {
+    if (runtime.crash) runtime.crash("ORDER_BEFORE_COMMIT");
+    transactionCommitOperation_(repository, operation, runtime.now());
+  }
+  if (digest && runtime.invalidate) {
+    try { runtime.invalidate(); }
+    catch (error) { Logger.log("Prepared order cache invalidation skipped: " + error.message); }
+  }
+  return readback;
 }
 
 function transactionFinanceSettlementExists_(ss, paymentID) {
@@ -386,7 +464,7 @@ function submitOperationalOrder(payload) {
   // PAUSED/invalid refuse with no legacy fallback.
   var route = salesV2OperatorResolvedRoute_();
   if (route.mode !== "PREPARED") return salesV2OperatorModeCreateOrder_(payload, route);
-  return transactionResponse_(function() { var r = transactionProductionRuntime_(), acquired = false; try { r.lock.waitLock(30000); acquired = true; return createDurableOperationalOrder_(payload, transactionProductionAuthority_(r.spreadsheet), r, r.repository); } finally { if (acquired) r.lock.releaseLock(); } });
+  return transactionResponse_(function() { var r = transactionProductionRuntime_(), acquired = false; try { r.lock.waitLock(30000); acquired = true; return createDurableOperationalOrder_(payload, function() { return transactionProductionAuthority_(r.spreadsheet); }, r, r.repository); } finally { if (acquired) r.lock.releaseLock(); } });
 }
 function findOperationalOrder(identifier) { return transactionResponse_(function() { var id = transactionOperationalText_(identifier, "ORDER_IDENTIFIER_REQUIRED", "identifier"); var r = transactionProductionRuntime_(); var dto = transactionOperationalOrderTransportDto_(r.repository.findOrder(id)); return salesV2OperatorAnnotateOrder_(dto, r.repository, r.spreadsheet); }); }
 function listOpenOperationalOrders() { return transactionResponse_(function() { return transactionProductionRuntime_().repository.listOpenOrders().map(transactionOperationalOrderTransportDto_); }); }
@@ -417,7 +495,7 @@ function purchaseSingleCommitOperationalRecoveryRoute_(payload) {
 }
 function submitOperationalPurchase(payload) { return transactionResponse_(function() {
   // T11.5 U3 — gate BEFORE any write (T11.2 §5 adapter convergence). LEGACY
-  // keeps today's writer byte-for-byte; ACTIVE routes into the durable
+  // preserves the legacy payment contract; ACTIVE routes into the durable
   // PURCHASE_SINGLE_COMMIT_SAVE core under this call's own single outer lock;
   // PAUSED/REJECT/invalid refuse with zero writes and no legacy fallback.
   // T11.7 U5 — the refusal branch first probes for a persisted
@@ -432,21 +510,64 @@ function submitOperationalPurchase(payload) { return transactionResponse_(functi
     throw transactionOperationalError_(gate.code, null, gate.detail || gate.code);
   }
   if (gate.mode === "ACTIVE") return purchaseOperationalSingleCommit_(payload, gate);
+  // Schema refusal: materialized 13-column tabops schema without canonicalPurchase
+  //# context flag must refuse before any business write (mirrors Sales V2 pattern).
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var tabopsSheet = ss.getSheetByName("tabops");
+  if (tabopsSheet) {
+    var lastCol = tabopsSheet.getLastColumn();
+    if (lastCol === 13) {
+      var headers = [];
+      try {
+        headers = tabopsSheet.getRange(1, 1, 1, 13).getValues()[0].map(function(v) { return String(v).trim(); });
+      } catch (e) {}
+      var hasTransactionType = headers.indexOf("TransactionType") !== -1;
+      var hasSchemaVersion = headers.indexOf("SchemaVersion") !== -1;
+      if (hasTransactionType && hasSchemaVersion) {
+        throw purchaseSingleCommitError_("SCHEMA_NOT_READY", null, "tabops");
+      }
+    }
+  }
   var r = transactionProductionRuntime_(), acquired = false;
   try {
     r.lock.waitLock(30000); acquired = true;
     var expenses = readCanonicalTable(r.spreadsheet, "ExpenseItems", ["ID_Ops", "Item", "Kategori", "Kind", "Group", "AccountCode", "IsActive"]);
     var authority = transactionProductionAuthority_(r.spreadsheet); authority.expenses = expenses;
-    var request = normalizeCanonicalTransactionPurchase_(payload, authority), history = readCanonicalTable(r.spreadsheet, PURCHASE_EVENT_POLICY.sheet, PURCHASE_EVENT_POLICY.headers);
-    var matches = history.filter(function(row) { return row.RequestKey === request.requestKey; });
-    if (matches.length > 1) throw new Error("DUPLICATE_PURCHASE_REQUEST");
-    if (matches.length === 1) { if (matches[0].NormalizedPayload !== JSON.stringify(request)) throw new Error("PURCHASE_REQUEST_CONFLICT"); return projectPurchaseEventTransaction_(matches[0]); }
-    var expense = transactionOperationalMap_(expenses, "ID_Ops")[request.expenseItemId], row = buildCanonicalTransactionPurchaseEvent_(request, expense, { actor: r.actor(), at: r.now().toISOString() });
-    var sheet = r.spreadsheet.getSheetByName(PURCHASE_EVENT_POLICY.sheet); requireCanonicalHeaders(sheet, PURCHASE_EVENT_POLICY.headers);
-    sheet.getRange(sheet.getLastRow() + 1, 1, 1, PURCHASE_EVENT_POLICY.headers.length).setValues([PURCHASE_EVENT_POLICY.headers.map(function(h) { return row[h]; })]);
-    SpreadsheetApp.flush();
+    var request = normalizeCanonicalTransactionPurchase_(payload, authority);
+    var supplier = transactionOperationalMap_(authority.suppliers, "SupplierID")[request.supplierID];
+    var normalized = normalizePurchaseEventRequest_({ transactionType: "EXPENSE", requestKey: request.requestKey,
+      expenseItemId: request.expenseItemId, paymentStatus: "PAID", cashAccountCode: String(request.cashAccountCode),
+      input: { ExpenseDate: request.purchaseDate, ReceiptDate: request.purchaseDate, PurchaseQty: String(request.qty),
+        PurchaseUOM: request.purchaseUOM, AcquisitionValue: String(request.amount),
+        SupplierSource: supplier.Name || supplier.SupplierName, SupplierRef: request.supplierID } });
     var purchaseRuntime = purchaseEventProductionRuntime_(r.spreadsheet, r.lock, expenses, r.now());
+    var rows = readCanonicalTable(r.spreadsheet, PURCHASE_EVENT_POLICY.sheet, PURCHASE_EVENT_POLICY.headers);
+    var matches = rows.filter(function(row) { return row.RequestKey === request.requestKey; });
+    if (matches.length > 1) throw new Error("DUPLICATE_PURCHASE_REQUEST");
+    if (matches.length === 1 && matches[0].NormalizedPayload === JSON.stringify(request)) {
+      return projectPurchaseEventTransaction_(matches[0]);
+    }
+    var history = verifiedPurchaseEventIndex_(r.spreadsheet, rows), row = history[request.requestKey];
+    if (row) {
+      if (row.NormalizedPayload !== JSON.stringify(normalized) || row.SupplierID !== request.supplierID) {
+        throw new Error("PURCHASE_REQUEST_CONFLICT");
+      }
+      purchaseRuntime.verifyCanonicalEvent(row);
+      if (!row.IsActive) return projectPurchaseEventTransaction_(row);
+    } else {
+      row = buildPurchaseEvent_(normalized, expenses, { items: [], conversions: [] },
+        { actor: r.actor(), at: r.now().toISOString() });
+      row.SupplierID = request.supplierID;
+      purchaseRuntime.appendEvent(row);
+      var stored = purchaseRuntime.readPurchaseEvent(row.EventID);
+      if (!stored || !expenseSingleCommitRowExact_(stored, row, PURCHASE_EVENT_POLICY.headers)) {
+        throw new Error("PURCHASE_READBACK_UNCERTAIN");
+      }
+      purchaseRuntime.verifyCanonicalEvent(stored);
+      row = stored;
+    }
     var accounting = postPolicyCPurchaseEvent_(row, purchaseRuntime);
+    refreshLegacyPurchaseCache_();
     if (["POSTED", "ALREADY_POSTED"].indexOf(accounting.status) === -1) throw transactionOperationalError_("PURCHASE_ACCOUNTING_BLOCKED", "expenseItemID");
     row = purchaseRuntime.readPurchaseEvent(row.EventID) || row;
     return Object.assign(projectPurchaseEventTransaction_(row), { paymentStatus: "PAID", receiptStatus: "RECEIVED", accountingStatus: row.AccountingStatus,
@@ -717,10 +838,8 @@ function recoverTransactionOperationWithRuntime_(operationID, r) {
     return salesV2OperatorRecoverWithRuntime_(operation, r);
   }
   if (operation.OperationType === "ORDER_CREATE") {
-    var orderPlan = JSON.parse(operation.OperationPlan); r.repository.createOrder(orderPlan);
-    var order = r.repository.findOrder(operation.BusinessID);
-    if (!order || order.Lines.length !== orderPlan.Lines.length) throw transactionOperationalError_("ORDER_RECOVERY_INCOMPLETE", "operationID");
-    transactionCommitOperation_(r.repository, operation, r.now()); return operation;
+    finishPreparedOrder_(operation, r, r.repository);
+    return operation;
   }
   if (operation.OperationType === "PAYMENT") {
     var plan = JSON.parse(operation.OperationPlan);

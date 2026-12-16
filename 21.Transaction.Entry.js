@@ -89,14 +89,21 @@ function persistCanonicalEntry_(ss, specification, services) {
   var runtime = services || { flush: function() { SpreadsheetApp.flush(); }, uuid: function() { return Utilities.getUuid(); } };
   var sheet = ss.getSheetByName(specification.sheetName);
   var logs = ss.getSheetByName("Logs");
-  requireCanonicalHeaders(sheet, specification.headers);
+  var headers = requireCanonicalTransactionHeaders_(sheet, specification.headers);
+  var values = specification.values;
+  if (headers === CANONICAL_OPERATIONAL_SALE_HEADERS && values.length === CANONICAL_ENTRY.SALES_HEADERS.length) {
+    values = values.concat(["", 2]);
+  }
+  if (headers === CANONICAL_PURCHASE_HEADERS && values.length === CANONICAL_ENTRY.EXPENSE_HEADERS.length) {
+    values = values.concat(["EXPENSE", 2]);
+  }
   requireCanonicalHeaders(logs, CANONICAL_ENTRY.LOG_HEADERS);
   var rowNumber = sheet.getLastRow() + 1;
   var logRowNumber = null;
   try {
-    sheet.getRange(rowNumber, 1, 1, specification.values.length).setValues([specification.values]);
+    sheet.getRange(rowNumber, 1, 1, values.length).setValues([values]);
     runtime.flush();
-    if (!canonicalEntryRowMatches(sheet.getRange(rowNumber, 1, 1, specification.values.length).getValues()[0], specification.values)) {
+    if (!canonicalEntryRowMatches(sheet.getRange(rowNumber, 1, 1, values.length).getValues()[0], values)) {
       throw canonicalEntryError("WRITE_FAILED", "The canonical transaction could not be verified.", null);
     }
     logRowNumber = logs.getLastRow() + 1;
@@ -937,7 +944,11 @@ function expenseSingleCommitSchemaGate_(ss) {
   ];
   var bad = [];
   exact.forEach(function(entry) {
-    try { requireCanonicalHeaders(ss.getSheetByName(entry[0]), entry[1]); }
+    try {
+      var sheet = ss.getSheetByName(entry[0]);
+      if (entry[0] === "tabops") requireCanonicalTransactionHeaders_(sheet, entry[1]);
+      else requireCanonicalHeaders(sheet, entry[1]);
+    }
     catch (error) { bad.push(entry[0]); }
   });
   present.forEach(function(entry) {
@@ -1664,8 +1675,7 @@ function expenseSingleCommitNewIntent_(normalized, hash, runtime) {
   }
   var schema = expenseSingleCommitSchemaGate_(runtime.spreadsheet);
   if (schema.status !== "PASS") {
-    return outcome(save.STATUS.REFUSED,
-      { code: codes.SCHEMA_NOT_READY, detail: schema.badSheets.join(",") });
+    throw purchaseSingleCommitError_(codes.SCHEMA_NOT_READY, null, schema.badSheets.join(","));
   }
   var accountRows;
   try {
@@ -2206,13 +2216,14 @@ function purchaseSingleCommitPayloadKey_(payload) {
 // with its exact canonical headers before anything else is attempted. Header
 // reads only; never recomputes mutable master rows. Re-run on resume.
 // ---------------------------------------------------------------------------
-function purchaseSingleCommitSchemaGate_(ss) {
+function purchaseSingleCommitSchemaGate_(ss, canonicalPurchase) {
   var exact = [
     ["PurchaseEvents", PURCHASE_EVENT_POLICY.headers],
     ["Logs", CANONICAL_ENTRY.LOG_HEADERS],
     ["BalanceLedger", BALANCE_FOUNDATION_POLICY.BALANCE_LEDGER_HEADERS],
     [TRANSACTION_PRODUCTION_CONTRACT.OPERATIONS.SHEET, TRANSACTION_PRODUCTION_CONTRACT.OPERATIONS.HEADERS]
   ];
+  if (canonicalPurchase) exact.push(["tabops", CANONICAL_PURCHASE_HEADERS]);
   var present = [
     ["Accounts", CASH_SCHEMA_MIGRATION.ACCOUNTS_HEADERS],
     ["ExpenseItems", PURCHASE_SINGLE_COMMIT_V1.ITEM_HEADERS],
@@ -2242,6 +2253,7 @@ function purchaseSingleCommitCoreRuntime_(ss, dispatcherRuntime, items, gate) {
   var seam = dispatcherRuntime && dispatcherRuntime.purchaseSingleCommit || {};
   return {
     spreadsheet: ss,
+    canonicalPurchase: dispatcherRuntime.environment !== "LOCAL_FIXTURE" || seam.canonicalPurchase === true,
     now: dispatcherRuntime.now,
     uuid: dispatcherRuntime.uuid,
     flush: dispatcherRuntime.flush,
@@ -2389,6 +2401,7 @@ function purchaseSingleCommitPlan_(input) {
     auditRow: auditRow
   };
   if (input.authoritySnapshot) { plan.planVersion = 2; plan.authoritySnapshot = input.authoritySnapshot; }
+  if (input.canonicalPurchase === true) plan.canonicalPurchase = true;
   plan.planDigest = transactionPayloadHash_(plan);
   return plan;
 }
@@ -2516,11 +2529,31 @@ function purchaseSingleCommitVerifyPlan_(plan) {
 }
 
 // ---------------------------------------------------------------------------
-// The ONE batch's logical ranges: exactly three value ranges, exact write
+// The ONE batch's logical ranges: ordered value ranges, exact write
 // surfaces, frozen plan order (T11.2 §8).
 // ---------------------------------------------------------------------------
+function purchaseSingleCommitSurfaces_(canonicalPurchase) {
+  var surfaces = PURCHASE_SINGLE_COMMIT_V1.WRITE_SURFACES;
+  return canonicalPurchase === true ? surfaces.concat(["tabops"]) : surfaces;
+}
+
+function canonicalPurchaseEventRow_(eventRow, amount) {
+  return ["OPS-PURCHASE-" + eventRow.EventID, eventRow.ExpenseDate, eventRow.ExpenseID,
+    amount, CANONICAL_PURCHASE_SOURCE, true, eventRow.CreatedAt, eventRow.CreatedBy,
+    "", "", "PURCHASE", 2];
+}
+
+function inspectCanonicalPurchaseEventRow_(ss, expected, missing, conflicts) {
+  var rows = readCanonicalTable(ss, "tabops", CANONICAL_PURCHASE_HEADERS);
+  var matching = rows.filter(function(row) { return row.ID_Trx === expected[0]; });
+  if (!matching.length) missing.push("CANONICAL_PURCHASE_MISSING");
+  else if (matching.length !== 1 || !canonicalEntryRowMatches(
+    CANONICAL_PURCHASE_HEADERS.map(function(header) { return matching[0][header]; }), expected
+  )) conflicts.push("CANONICAL_PURCHASE_MISMATCH");
+  return matching.length > 0;
+}
+
 function purchaseSingleCommitValueRanges_(plan) {
-  var save = PURCHASE_SINGLE_COMMIT_V1;
   function rowValues(row, headers) {
     return headers.map(function(header) { return row[header] === undefined ? "" : row[header]; });
   }
@@ -2530,22 +2563,28 @@ function purchaseSingleCommitValueRanges_(plan) {
       return rowValues(row, BALANCE_FOUNDATION_POLICY.BALANCE_LEDGER_HEADERS); }) },
     { range: "Logs", values: [rowValues(plan.auditRow, CANONICAL_ENTRY.LOG_HEADERS)] }
   ];
+  if (plan.canonicalPurchase === true) {
+    ranges.push({ range: "tabops", values: [canonicalPurchaseEventRow_(plan.eventRow, plan.amount)] });
+  }
   if (JSON.stringify(ranges.map(function(range) { return range.range; })) !==
-      JSON.stringify(save.WRITE_SURFACES)) {
+      JSON.stringify(purchaseSingleCommitSurfaces_(plan.canonicalPurchase))) {
     throw new Error("SAVE_SURFACE_MISMATCH");
   }
   return ranges;
 }
 
-// ONE spreadsheets.batchUpdate body: exactly three appendCells subrequests
+// ONE spreadsheets.batchUpdate body: ordered appendCells subrequests
 // (one per write surface, by sheetId). Throws BEFORE issuing any request if a
 // sheetId is missing, so the batch is rejected atomically rather than partly.
 // RAW CellData only (stringValue / numberValue / boolValue), never
 // formulaValue; the boolean IsActive cell is transported as boolValue, the
 // canonical representation the readback verification expects.
 function purchaseSingleCommitBatchBody_(valueRanges, sheetIds) {
-  var save = PURCHASE_SINGLE_COMMIT_V1;
-  if (valueRanges.length !== save.WRITE_SURFACES.length) throw new Error("SAVE_SURFACE_MISMATCH");
+  var canonicalPurchase = valueRanges.some(function(range) { return range.range === "tabops"; });
+  if (JSON.stringify(valueRanges.map(function(range) { return range.range; })) !==
+      JSON.stringify(purchaseSingleCommitSurfaces_(canonicalPurchase))) {
+    throw new Error("SAVE_SURFACE_MISMATCH");
+  }
   var requests = valueRanges.map(function(range) {
     var sheetId = sheetIds[range.range];
     if (typeof sheetId !== "number" || !isFinite(sheetId)) {
@@ -2572,7 +2611,7 @@ function purchaseSingleCommitBounds_(plan) {
     range.values.forEach(function(row) { cells += row.length; });
   });
   var sentinel = {};
-  save.WRITE_SURFACES.forEach(function(name) { sentinel[name] = 2147483647; });
+  purchaseSingleCommitSurfaces_(plan.canonicalPurchase).forEach(function(name) { sentinel[name] = 2147483647; });
   var body;
   try { body = purchaseSingleCommitBatchBody_(ranges, sentinel); }
   catch (error) { return { ok: false, detail: "UNSAFE_BATCH:" + error.message }; }
@@ -2667,7 +2706,14 @@ function purchaseSingleCommitInspect_(plan, ss) {
   });
   var journalById = ledger.filter(function(row) { return row.JournalID === plan.journalID; });
   var auditById = logs.filter(function(row) { return row.ID_Log === plan.auditID; });
-  var present = eventMatches.length || journalBySource.length || journalById.length ||
+  var canonicalPresent = false;
+  if (plan.canonicalPurchase === true) {
+    try {
+      canonicalPresent = inspectCanonicalPurchaseEventRow_(ss,
+        canonicalPurchaseEventRow_(plan.eventRow, plan.amount), missing, conflicts);
+    } catch (error) { return { state: "UNKNOWN", detail: "READBACK_FAILED:" + error.message }; }
+  }
+  var present = canonicalPresent || eventMatches.length || journalBySource.length || journalById.length ||
     auditById.length;
   if (!present) {
     if (conflicts.length) return { state: "CONFLICT", detail: conflicts.join(",") };
@@ -2862,7 +2908,7 @@ function purchaseSingleCommitResume_(operation, hash, normalized, runtime) {
       code: codes.INVALID_OPERATION_STATE, detail: "STATE:" + String(operation.State),
       entryID: plan.entryID, journalID: plan.journalID, auditID: plan.auditID });
   }
-  var schema = purchaseSingleCommitSchemaGate_(runtime.spreadsheet);
+  var schema = purchaseSingleCommitSchemaGate_(runtime.spreadsheet, plan.canonicalPurchase);
   if (schema.status !== "PASS") {
     return outcome(save.STATUS.RECOVERY_REQUIRED, {
       code: codes.SCHEMA_NOT_READY, detail: schema.badSheets.join(","),
@@ -2935,10 +2981,9 @@ function purchaseSingleCommitNewIntent_(normalized, hash, runtime) {
     return outcome(save.STATUS.REFUSED, { code: gate.code || codes.PAYLOAD_INVALID,
       detail: gate.detail || "SINGLE_COMMIT_NOT_ACTIVE" });
   }
-  var schema = purchaseSingleCommitSchemaGate_(runtime.spreadsheet);
+  var schema = purchaseSingleCommitSchemaGate_(runtime.spreadsheet, runtime.canonicalPurchase);
   if (schema.status !== "PASS") {
-    return outcome(save.STATUS.REFUSED,
-      { code: codes.SCHEMA_NOT_READY, detail: schema.badSheets.join(",") });
+    throw purchaseSingleCommitError_(codes.SCHEMA_NOT_READY, null, schema.badSheets.join(","));
   }
   var accountRows;
   try {
@@ -3116,7 +3161,7 @@ function purchaseSingleCommitNewIntent_(normalized, hash, runtime) {
       kind: String(itemRow.Kind || ""), group: String(itemRow.Group || ""),
       policyVersion: EXPENSE_PURCHASE_POLICY.version,
       policyRevision: EXPENSE_PURCHASE_POLICY.revision,
-      route: route, allocationStatus: allocationStatus
+      route: route, allocationStatus: allocationStatus, canonicalPurchase: runtime.canonicalPurchase
     });
   } catch (error) {
     return outcome(save.STATUS.REFUSED,
@@ -3218,8 +3263,8 @@ function purchaseSingleCommitSaveWithRuntime_(payload, runtime) {
 // Resolve the three write-surface sheetIds from spreadsheet metadata
 // (read-only). A missing sheetId throws BEFORE the batchUpdate is issued:
 // atomic rejection, no partial batch.
-function purchaseSingleCommitSheetIdsRequest_() {
-  var save = PURCHASE_SINGLE_COMMIT_V1;
+function purchaseSingleCommitSheetIdsRequest_(canonicalPurchase) {
+  var surfaces = purchaseSingleCommitSurfaces_(canonicalPurchase);
   var response = inventoryReceiptMigrationRequest_("get",
     "?fields=" + encodeURIComponent("spreadsheetId,sheets.properties(sheetId,title)"));
   if (!response || response.spreadsheetId !== NUMLOCK_PRODUCTION_STORAGE_POLICY.SPREADSHEET_ID) {
@@ -3228,12 +3273,12 @@ function purchaseSingleCommitSheetIdsRequest_() {
   var ids = {};
   (response.sheets || []).forEach(function(sheet) {
     var properties = sheet && sheet.properties;
-    if (properties && save.WRITE_SURFACES.indexOf(properties.title) !== -1 &&
+    if (properties && surfaces.indexOf(properties.title) !== -1 &&
         typeof properties.sheetId === "number") {
       ids[properties.title] = properties.sheetId;
     }
   });
-  var missing = save.WRITE_SURFACES.filter(function(name) { return typeof ids[name] !== "number"; });
+  var missing = surfaces.filter(function(name) { return typeof ids[name] !== "number"; });
   if (missing.length) throw new Error("SHEET_ID_UNAVAILABLE:" + missing.join(","));
   return ids;
 }
@@ -3241,10 +3286,12 @@ function purchaseSingleCommitSheetIdsRequest_() {
 // ONE Sheets REST mutation: spreadsheets.batchUpdate with exactly three
 // appendCells subrequests over the Purchase write surfaces, reusing the
 // sanitized migration transport (43). The single batchUpdate is atomic (all
-// three subrequests or none); intent/batch/readback/commit remain multistep —
+// subrequests or none); intent/batch/readback/commit remain multistep —
 // no database-global atomicity is claimed.
 function purchaseSingleCommitBatchRequest_(valueRanges) {
-  var sheetIds = purchaseSingleCommitSheetIdsRequest_();
+  var sheetIds = purchaseSingleCommitSheetIdsRequest_(valueRanges.some(function(range) {
+    return range.range === "tabops";
+  }));
   var body = purchaseSingleCommitBatchBody_(valueRanges, sheetIds);
   return inventoryReceiptMigrationRequest_("post", ":batchUpdate", body);
 }
@@ -4826,7 +4873,7 @@ function purchaseCorrectionNormalize_(operationType, payload) {
 
 // Resolve only a committed durable Correct's replacement. Legacy corr- rows
 // remain ineligible. Recheck the complete parent artifacts on admission/resume.
-function purchaseReplacementVoidOwner_(id, ss, successor) {
+function purchaseReplacementVoidOwner_(id, ss, successor, readEvents) {
   var c = PURCHASE_EVENT_CORRECTION;
   var owners = expenseCorrectionOperationRows_(ss).filter(function(op) {
     return (String(op.OperationType) === c.CORRECT ||
@@ -4854,7 +4901,7 @@ function purchaseReplacementVoidOwner_(id, ss, successor) {
           plan.replacement.eventRow, PURCHASE_EVENT_POLICY.headers)) return null;
     after = successor.lifecycle.afterRow;
   }
-  if (purchaseCorrectionInspect_(plan, ss, after).state !== "EXACT") return null;
+  if (purchaseCorrectionInspect_(plan, ss, after, readEvents).state !== "EXACT") return null;
   return { operation: op, plan: plan, journalID: plan.replacement.journalID,
     amount: plan.replacement.amount };
 }
@@ -5047,6 +5094,7 @@ function purchaseCorrectionPlan_(operationType, input) {
   if (operationType === c.CORRECT) {
     plan.businessID = input.replacement.eventRow.EventID;
     plan.replacement = input.replacement;
+    if (input.canonicalPurchase === true) plan.canonicalPurchase = true;
   }
   if (input.replacement && input.replacement.authoritySnapshot) {
     plan.planVersion = 2; plan.authoritySnapshot = input.replacement.authoritySnapshot;
@@ -5300,6 +5348,11 @@ function purchaseCorrectionRowValues_(row, headers) {
 // The ONE batch's logical ranges (frozen plan order). PurchaseEvents may
 // appear twice on CORRECT (lifecycle update of the original + append of the
 // replacement); surfaces stay exactly {PurchaseEvents, BalanceLedger, Logs}.
+function purchaseCorrectionSurfaces_(canonicalPurchase) {
+  var surfaces = PURCHASE_EVENT_CORRECTION.WRITE_SURFACES;
+  return canonicalPurchase === true ? surfaces.concat(["tabops"]) : surfaces;
+}
+
 function purchaseCorrectionValueRanges_(plan) {
   var c = PURCHASE_EVENT_CORRECTION;
   // C9 also fences direct batch construction, independent of Save-lineage admission.
@@ -5332,12 +5385,16 @@ function purchaseCorrectionValueRanges_(plan) {
   ranges.push({ range: "Logs", values: auditRows.map(function(row) {
     return purchaseCorrectionRowValues_(row, CANONICAL_ENTRY.LOG_HEADERS);
   }) });
+  if (plan.canonicalPurchase === true && plan.replacement) {
+    ranges.push({ range: "tabops", values: [
+      canonicalPurchaseEventRow_(plan.replacement.eventRow, plan.replacement.amount)] });
+  }
   var unique = [];
   ranges.forEach(function(range) {
     if (unique.indexOf(range.range) === -1) unique.push(range.range);
   });
   unique.sort();
-  var expected = c.WRITE_SURFACES.slice().sort();
+  var expected = purchaseCorrectionSurfaces_(plan.canonicalPurchase).slice().sort();
   if (JSON.stringify(unique) !== JSON.stringify(expected)) {
     throw new Error("CORRECTION_SURFACE_MISMATCH");
   }
@@ -5345,7 +5402,7 @@ function purchaseCorrectionValueRanges_(plan) {
 }
 
 function purchaseCorrectionBounds_(plan) {
-  var c = PURCHASE_EVENT_CORRECTION, ranges;
+  var ranges;
   try { ranges = purchaseCorrectionValueRanges_(plan); }
   catch (error) { return { ok: false, detail: "CORRECTION_SURFACE_MISMATCH" }; }
   var cells = 0;
@@ -5353,7 +5410,7 @@ function purchaseCorrectionBounds_(plan) {
     range.values.forEach(function(row) { cells += row.length; });
   });
   var sentinel = {};
-  c.WRITE_SURFACES.forEach(function(name) { sentinel[name] = 2147483647; });
+  purchaseCorrectionSurfaces_(plan.canonicalPurchase).forEach(function(name) { sentinel[name] = 2147483647; });
   var body;
   try { body = expenseCorrectionBatchBody_(ranges, sentinel); }
   catch (error) { return { ok: false, detail: "UNSAFE_BATCH:" + error.message }; }
@@ -5376,7 +5433,7 @@ function purchaseCorrectionBounds_(plan) {
 // A completed child Void is a legitimate successor to a committed Correct.
 // Verify its own frozen artifacts too; the owner check calls the parent with
 // an exact permitted after-row, so this traversal is bounded to one child.
-function purchaseReplacementVoidSuccessor_(parent, ss) {
+function purchaseReplacementVoidSuccessor_(parent, ss, readEvents) {
   var c = PURCHASE_EVENT_CORRECTION, id = parent.replacement.eventRow.EventID;
   var ops = expenseCorrectionOperationRows_(ss).filter(function(op) {
     return op.OperationType === c.VOID && String(op.BusinessID) === id;
@@ -5391,16 +5448,16 @@ function purchaseReplacementVoidSuccessor_(parent, ss) {
       plan.businessID !== id || plan.targetID !== id ||
       plan.targetEvidence.replacementOwner !== parent.operationID ||
       plan.targetEvidence.savePlan !== transactionPayloadHash_(parent)) return null;
-  if (purchaseCorrectionInspect_(plan, ss).state !== "EXACT") return null;
+  if (purchaseCorrectionInspect_(plan, ss, undefined, readEvents).state !== "EXACT") return null;
   return plan.lifecycle.afterRow;
 }
 
-function purchaseCorrectionInspect_(plan, ss, replacementAfterRow) {
+function purchaseCorrectionInspect_(plan, ss, replacementAfterRow, readEvents) {
   var c = PURCHASE_EVENT_CORRECTION, save = PURCHASE_SINGLE_COMMIT_V1,
     ledgerHeaders = BALANCE_FOUNDATION_POLICY.BALANCE_LEDGER_HEADERS;
   var events, ledger, logs, ops;
   try {
-    events = readCanonicalTable(ss, "PurchaseEvents", PURCHASE_EVENT_POLICY.headers);
+    events = readEvents || readCanonicalTable(ss, "PurchaseEvents", PURCHASE_EVENT_POLICY.headers);
     ledger = readCanonicalTable(ss, "BalanceLedger", ledgerHeaders);
     logs = readCanonicalTable(ss, "Logs", CANONICAL_ENTRY.LOG_HEADERS);
     ops = expenseCorrectionOperationRows_(ss);
@@ -5430,7 +5487,7 @@ function purchaseCorrectionInspect_(plan, ss, replacementAfterRow) {
   });
   if (plan.targetEvidence.replacementOwner) {
     var owner = null;
-    try { owner = purchaseReplacementVoidOwner_(plan.targetID, ss, plan); }
+    try { owner = purchaseReplacementVoidOwner_(plan.targetID, ss, plan, readEvents); }
     catch (error) { owner = null; }
     if (!owner || owner.operation.OperationID !== plan.targetEvidence.replacementOwner) {
       conflicts.push("REPLACEMENT_OWNER_INVALID");
@@ -5518,7 +5575,7 @@ function purchaseCorrectionInspect_(plan, ss, replacementAfterRow) {
           replacementAfterRow, PURCHASE_EVENT_POLICY.headers))) {
       var successorRow = null;
       if (!replacementAfterRow) {
-        try { successorRow = purchaseReplacementVoidSuccessor_(plan, ss); }
+        try { successorRow = purchaseReplacementVoidSuccessor_(plan, ss, readEvents); }
         catch (error) { successorRow = null; }
       }
       if (!successorRow || !expenseSingleCommitRowExact_(repRows[0], successorRow,
@@ -5559,6 +5616,13 @@ function purchaseCorrectionInspect_(plan, ss, replacementAfterRow) {
       conflicts.push("REPLACEMENT_AUDIT_TAMPERED");
     }
     present = present || repRows.length || repJournal.length || repAudit.length;
+    if (plan.canonicalPurchase === true) {
+      try {
+        var canonicalPresent = inspectCanonicalPurchaseEventRow_(ss,
+          canonicalPurchaseEventRow_(replacement.eventRow, replacement.amount), missing, conflicts);
+        present = present || canonicalPresent;
+      } catch (error) { return { state: "UNKNOWN", detail: "READBACK_FAILED:" + error.message }; }
+    }
   }
   if (conflicts.length) return { state: "CONFLICT", detail: conflicts.join(",") };
   if (!present) return { state: "NONE", detail: "NO_ARTIFACTS" };
@@ -5692,7 +5756,7 @@ function purchaseCorrectionResume_(operationType, operation, hash, normalized, r
     return outcome(c.STATUS.RECOVERY_REQUIRED, {
       code: codes.INVALID_OPERATION_STATE, detail: "STATE:" + String(operation.State) });
   }
-  var schema = purchaseSingleCommitSchemaGate_(runtime.spreadsheet);
+  var schema = purchaseSingleCommitSchemaGate_(runtime.spreadsheet, plan.canonicalPurchase);
   if (schema.status !== "PASS") {
     return outcome(c.STATUS.RECOVERY_REQUIRED,
       { code: codes.SCHEMA_NOT_READY, detail: schema.badSheets.join(",") });
@@ -5759,7 +5823,8 @@ function purchaseCorrectionNewIntent_(operationType, normalized, hash, runtime) 
       code: gate.code || codes.CORRECTION_NOT_ACTIVE,
       detail: gate.detail || "SINGLE_COMMIT_NOT_ACTIVE" });
   }
-  var schema = purchaseSingleCommitSchemaGate_(runtime.spreadsheet);
+  var canonicalPurchase = operationType === c.CORRECT && runtime.canonicalPurchase === true;
+  var schema = purchaseSingleCommitSchemaGate_(runtime.spreadsheet, canonicalPurchase);
   if (schema.status !== "PASS") {
     return outcome(c.STATUS.REFUSED,
       { code: codes.SCHEMA_NOT_READY, detail: schema.badSheets.join(",") });
@@ -6005,6 +6070,7 @@ function purchaseCorrectionNewIntent_(operationType, normalized, hash, runtime) 
     };
   }
   var plan;
+  input.canonicalPurchase = canonicalPurchase;
   try { plan = purchaseCorrectionPlan_(operationType, input); }
   catch (error) {
     return outcome(c.STATUS.REFUSED, {
@@ -6150,7 +6216,9 @@ function purchaseCorrectionDispatch_(operationType, payload, ss, dispatcherRunti
 // Production transport: ONE spreadsheets.batchUpdate (appendCells +
 // updateCells) over the correction's own write surfaces.
 function purchaseCorrectionBatchRequest_(valueRanges) {
-  var sheetIds = purchaseSingleCommitSheetIdsRequest_();
+  var sheetIds = purchaseSingleCommitSheetIdsRequest_(valueRanges.some(function(range) {
+    return range.range === "tabops";
+  }));
   var body = expenseCorrectionBatchBody_(valueRanges, sheetIds);
   return inventoryReceiptMigrationRequest_("post", ":batchUpdate", body);
 }
