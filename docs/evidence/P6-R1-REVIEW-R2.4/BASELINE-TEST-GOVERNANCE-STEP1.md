@@ -22,6 +22,13 @@ yang diubah. Tidak ada tata kelola test yang ditetapkan. Hanya fakta + opsi + kr
 
 ## 2. Temuan yang mengubah bentuk keputusan
 
+> **DICABUT 2026-12-16 — lihat `BASELINE-PROVENANCE-S1S2.md` §0.** Sub-bagian di bawah ini keliru:
+> `function readCanonicalTable` **ada** di `20.Data.Source.js` baris 1 dan di `HEAD:20.Data.Source.js`.
+> Perintah `grep -rln ... | head -10` terpotong sehingga hanya menampilkan salinan `.local/**`.
+> Uji kelengkapan simbol yang benar: repo root (140 berkas) hanya menyisakan **1** identifier
+> dipanggil-tanpa-definisi (`MISSING_`, penanda literal). **Repo root mandiri.** Teks asli dibiarkan
+> sebagai catatan sejarah dan **tidak** boleh dipakai sebagai dasar keputusan.
+
 **Repo root tidak lengkap sebagai sumber tunggal.** `readCanonicalTable` **dirujuk** di source root
 (6× di `20.Data.Source.js`, juga `22.Transaction.Lifecycle.js`, `40.Cash.Foundation.js`, `97B`, `99C`, dan
 beberapa test), tetapi **tidak didefinisikan** di source root mana pun. Definisinya hanya ada di
