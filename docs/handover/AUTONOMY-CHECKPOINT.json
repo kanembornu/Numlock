@@ -1,0 +1,65 @@
+{
+  "objective": "NUMLOCK takeover Phase A/B: repository reconstruction, external artifact discovery, P6 finding verification",
+  "phase": "PHASE_A_B_COMPLETE_P6_LOCAL_INTEGRITY_PENDING",
+  "authorization": {
+    "production": "READ_ONLY",
+    "git": "no commit, no push, no stage",
+    "clasp": "not invoked",
+    "p7": "not started"
+  },
+  "boundaries": [
+    "no production write, apply, migration, deployment, trigger, Script Property or OAuth change",
+    "no file moved, renamed or deleted in the primary repository or any external artifact directory",
+    "no script from a discovered external directory was executed",
+    "no credential file read (numlock-m8r2e-oauth, clasp-o*-auth.json, numlock-clasp-oauth*.json, numlock-automation-profile)"
+  ],
+  "verified": {
+    "repo": {
+      "path": "/Users/azer/Documents/GitHub/Numlock",
+      "branch": "main",
+      "head": "e7a1ea8912ccd16c183582d3a7e6fcbcbdc3862c",
+      "worktree": "18 modified, 92 untracked",
+      "head_equals_production_902": true,
+      "syntax_check_modified_js": "17/17 pass",
+      "git_diff_check": "clean"
+    },
+    "external_corpus": {
+      "root": "/Users/azer/Documents/Codex/2026-11-29/new-chat",
+      "files": 16974,
+      "size": "1.5G",
+      "candidates": {
+        "p2": "db-simplification/p2-candidate/src (80 deployable)",
+        "p5a": "db-simplification/p5a-closure-candidate/src (81 deployable)",
+        "pm5_frozen": "pm5-candidate/src (78 deployable, aggregate d1cf8badeea7e5299ecab8318b09ed2c76b10e23a9fa0c9e2e294035857e685c)"
+      }
+    },
+    "p6": {
+      "authoritative_review": "P6-R1-REVIEW-R2.1",
+      "r2_2": "empty directory, 368-byte zip, no evidence",
+      "attribution": "3 USER_13C... + 10 dekker.log@gmail.com (recomputed from raw snapshot)",
+      "e3_standard_cost": "14/22 reproduced, tol 0.001, 8 mismatches identical to R2.1",
+      "raw_snapshot_sha256": "90ecdcc0ecabafd20180775d8a5b95249cd52affaa4d3c6bd5e8b16e58599e96",
+      "workbook_snapshot_sha256": "09cb561b42801025ce36a6f66cabbc5373fc02ba902d5b7e77f876ee21f473e6",
+      "acceptance_matrix": "A1-A10 present; A1/A2/A10 UNPROVEN by design",
+      "product_variants_in_matrix": true,
+      "cell_level_certification": "UNPROVEN"
+    }
+  },
+  "defects_found": [
+    "P6-R1-GENERATOR-VALIDATION.json assertion correct_creator_attribution_3_USER_13C_10_dekker is false while its data show 3/10 (assertion logic bug)",
+    "generator_sha256 left as 'pending'",
+    "generate_p6_r2.1.py absent from disk though referenced as generator_source_file",
+    "P6-R1-REVIEW-R2.2 produced no output"
+  ],
+  "blockers": [
+    "BLOCKED_AUTH: live production/staging workbook reads return invalid_grant; no bypass attempted"
+  ],
+  "changed_files": [
+    "docs/handover/EXTERNAL_ARTIFACT_DISCOVERY.md",
+    "docs/handover/TAKEOVER-PHASE-A-B.md",
+    "docs/handover/AUTONOMY-CHECKPOINT.json",
+    "docs/development/PROJECT_STATUS.md"
+  ],
+  "next_action": "Reconstruct generate_p6_r2.1.py, fix the attribution assertion, add generator_sha256, emit P6-R1-REVIEW-R2.3 without mutating R2.1; then request the owner lineage decision (repo Nov-28 worktree vs Dec-15 candidate).",
+  "session": "numlock-explore-free / opencode"
+}
