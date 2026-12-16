@@ -1,0 +1,66 @@
+{
+  "contract": "NUMLOCK-P6-R2.4-PACKAGE-BOUNDARY/1",
+  "purpose": "Declare the R2.4 package boundary explicitly so audit companion documents can live beside the evidence without weakening rejection of unknown files. Declarative only: it certifies no bytes and rewrites no historical evidence.",
+  "certifiedPackage": {
+    "root": "docs/evidence/P6-R1-REVIEW-R2.4",
+    "inventory": "MANIFEST.json",
+    "signature": "MANIFEST.sha256",
+    "memberCount": 9,
+    "totalBytes": 32153,
+    "aggregateSha256": "ea84c0a3404a3abddc5e397622d3388a4624dd555cc8f3b39ef8322e2ea72495",
+    "authority": "unchanged bytes written by scripts/p6/generate_p6_r2.4.py; not re-issued by this declaration"
+  },
+  "selfIdentity": {
+    "files": [
+      "MANIFEST.json",
+      "MANIFEST.sha256"
+    ],
+    "mechanism": "sidecar holds sha256(MANIFEST.json); both are excluded from their own inventory"
+  },
+  "externalGenerator": {
+    "path": "scripts/p6/generate_p6_r2.4.py",
+    "sha256": "38c13687acecf6c3317cba07453aa6ae28fbb0aa7742ddefc8f324c0b409a46b",
+    "binding": "MANIFEST.json#generatorSha256 + GENERATOR-SHA256.txt",
+    "note": "located outside the package directory by design; therefore the package is not self-contained"
+  },
+  "companions": {
+    "policy": "Companion documents are audit artefacts. They may be absent, and they may be edited, without invalidating the certified package. They are never evidence of record and are not hashed into the inventory. Every file in the package directory that is neither a certified member, a self-identity file, nor a name declared here is rejected.",
+    "mutableByDesign": true,
+    "files": [
+      "PACKAGE-BOUNDARY.json",
+      "INDEPENDENT-REVIEW.md",
+      "REMEDIATION-C2.md",
+      "FINAL-INDEPENDENT-REVIEW.md",
+      "VERIFICATION-C2.json",
+      "ACCEPTANCE-DRAFT-E1-E4.md",
+      "P6-CLOSURE-DECISION-BRIEF.md",
+      "P6-CLOSURE-RECORD.md",
+      "TASK-Q-FORWARD-ONLY-SPEC.md",
+      "STANDARD-COST-DECISION-SHEET.md",
+      "OWNER-DATA-DECISIONS.md",
+      "TASK-Q-EXECUTION-PLAN.md",
+      "BASELINE-TEST-GOVERNANCE-STEP1.md"
+    ]
+  },
+  "aggregate": {
+    "canonical": "sha256 over the concatenation of '<sha256>  <relpath>\\n' for entries sorted by relpath in byte order (trailing newline included)",
+    "canonicalValue": "ea84c0a3404a3abddc5e397622d3388a4624dd555cc8f3b39ef8322e2ea72495",
+    "alternateLiteralLineSort": "sha256 over the same lines but sorted as whole composed strings (equivalent to sorting by digest)",
+    "alternateValue": "1e4f31d02418d6937ed24a3b0c4313e30b984f2ecd80cc792b3e038c29a9be9f",
+    "whyTheyDiffer": "the two algorithms sort by different keys (path vs digest); identical only by coincidence. Sort-by-path is canonical because it is keyed on file identity, is stable if a digest prefix is shared, and is the value historically recorded in MANIFEST.json.",
+    "historicalPreservation": "both values are preserved as-is; no historical artefact was rewritten"
+  },
+  "checker": {
+    "path": "scripts/p6/check_p6_r2.4_boundary.py",
+    "subcommands": [
+      "check [pkg]",
+      "selftest"
+    ],
+    "exitCodes": {
+      "0": "PASS",
+      "1": "FAIL",
+      "2": "usage"
+    },
+    "relationToOriginalChecker": "additive. scripts/p6/generate_p6_r2.4.py is untouched (its hash is certified), and it still reports 'unexpected: <companion>' by its own stricter rule. This checker is the declared boundary authority for companion handling."
+  }
+}

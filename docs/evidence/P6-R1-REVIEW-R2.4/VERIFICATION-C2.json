@@ -1,0 +1,212 @@
+{
+  "contract": "NUMLOCK-P6-R2.4-VERIFICATION-C2/1",
+  "scope": "READ_ONLY_LOCAL_REMEDIATION_NO_PRODUCTION_ACCESS",
+  "note": "New execution evidence recorded by Phase C.2. It does not replace or reconstruct any historical execution record; the original 2026-12-16T02:12:37Z stdout for stage final_check_after_manifest is unrecoverable and is not re-created here.",
+  "environment": {
+    "python": "3.9.6",
+    "node": "v24.18.0",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "repository": "/Users/azer/Documents/GitHub/Numlock"
+  },
+  "runs": [
+    {
+      "id": "run-A",
+      "startedAt": "2026-12-16T02:29:30Z",
+      "finishedAt": "2026-12-16T02:29:30Z",
+      "commands": [
+        {
+          "command": "python3 scripts/p6/check_p6_r2.4_boundary.py check",
+          "exitCode": 0,
+          "stdout": [
+            "PASS package boundary+integrity (9 certified files, 32153 bytes, canonical aggregate ea84c0a3404a3abd...)",
+            "  companions: 3 present / 2 absent (declared)"
+          ]
+        },
+        {
+          "command": "python3 scripts/p6/check_p6_r2.4_boundary.py selftest",
+          "exitCode": 0,
+          "summary": "8/8 controls as expected, allControlsAsExpected=true"
+        },
+        {
+          "command": "python3 scripts/p6/generate_p6_r2.4.py check",
+          "exitCode": 1,
+          "stdout": [
+            "FAIL unexpected: INDEPENDENT-REVIEW.md",
+            "FAIL unexpected: PACKAGE-BOUNDARY.json",
+            "FAIL unexpected: REMEDIATION-C2.md"
+          ],
+          "interpretation": "legacy checker has no companion concept; rejection of audit documents beside certified evidence is by design and unchanged"
+        },
+        {
+          "command": "python3 -c \"import py_compile; py_compile.compile('scripts/p6/check_p6_r2.4_boundary.py', doraise=True)\"",
+          "exitCode": 0
+        }
+      ],
+      "stateAtRun": {
+        "certifiedFiles": 9,
+        "certifiedBytes": 32153,
+        "canonicalAggregate": "ea84c0a3404a3abddc5e397622d3388a4624dd555cc8f3b39ef8322e2ea72495",
+        "manifestSha256": "aded6e3ec8d3add05e65ed444dfb432e647a4ae1c7140eee2554c32783e9498e",
+        "generatorSha256": "38c13687acecf6c3317cba07453aa6ae28fbb0aa7742ddefc8f324c0b409a46b",
+        "boundarySha256": "4b181659c7bdfea9b110a6a5ee7a47e9c9cc6449d523e33a5b5326d9a9a607c0",
+        "checkerSha256": "ada81873cc65104993936ecdaf040dfd80fad78dc1bd2155253bc021c576ed47"
+      }
+    },
+    {
+      "id": "run-B",
+      "startedAt": "2026-12-16T02:30:06Z",
+      "finishedAt": "2026-12-16T02:30:06Z",
+      "commands": [
+        {
+          "command": "python3 scripts/p6/check_p6_r2.4_boundary.py check",
+          "exitCode": 0,
+          "stdout": [
+            "PASS package boundary+integrity (9 certified files, 32153 bytes, canonical aggregate ea84c0a3404a3abd...)",
+            "  companions: 4 present / 1 absent (declared)"
+          ]
+        },
+        {
+          "command": "python3 scripts/p6/check_p6_r2.4_boundary.py selftest",
+          "exitCode": 0,
+          "summary": "8/8 controls as expected"
+        },
+        {
+          "command": "python3 scripts/p6/generate_p6_r2.4.py check",
+          "exitCode": 1,
+          "stdout": [
+            "FAIL unexpected: FINAL-INDEPENDENT-REVIEW.md",
+            "FAIL unexpected: INDEPENDENT-REVIEW.md",
+            "FAIL unexpected: PACKAGE-BOUNDARY.json",
+            "FAIL unexpected: REMEDIATION-C2.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "run-C",
+      "startedAt": "2026-12-16T02:30:21Z",
+      "finishedAt": "2026-12-16T02:30:21Z",
+      "purpose": "confirmation run after every declared companion exists",
+      "commands": [
+        {
+          "command": "python3 scripts/p6/check_p6_r2.4_boundary.py check",
+          "exitCode": 0,
+          "stdout": [
+            "PASS package boundary+integrity (9 certified files, 32153 bytes, canonical aggregate ea84c0a3404a3abd...)",
+            "  companions: 5 present / 0 absent (declared)"
+          ]
+        },
+        {
+          "command": "python3 scripts/p6/check_p6_r2.4_boundary.py selftest",
+          "exitCode": 0,
+          "summary": "8/8 controls as expected"
+        }
+      ]
+    }
+  ],
+  "boundaryControls": [
+    {
+      "control": "positive_untampered_package",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "control": "companion_absent_is_tolerated",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "control": "companion_modified_is_tolerated",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "control": "undeclared_file_rejected",
+      "expected": "FAIL",
+      "observed": "FAIL"
+    },
+    {
+      "control": "undeclared_lookalike_rejected",
+      "expected": "FAIL",
+      "observed": "FAIL"
+    },
+    {
+      "control": "certified_file_missing_rejected",
+      "expected": "FAIL",
+      "observed": "FAIL"
+    },
+    {
+      "control": "certified_file_modified_rejected",
+      "expected": "FAIL",
+      "observed": "FAIL"
+    },
+    {
+      "control": "damaged_manifest_signature_rejected",
+      "expected": "FAIL",
+      "observed": "FAIL"
+    }
+  ],
+  "independenceChecks": {
+    "certifiedHashes": "9/9 recomputed and equal to MANIFEST.json",
+    "r21Immutability": {
+      "files": 13,
+      "bytes": 76719,
+      "aggregate": "0c78c47d67ebcc7aa2bfdafa68a20ee5192dcde1fb1e627f01013a672751026a",
+      "equalToBaseline": true
+    },
+    "f3Rederived": {
+      "items": 22,
+      "matched": 14,
+      "discrepancies": 8,
+      "notReproducible": 0,
+      "discrepancyIds": [
+        "ING-009",
+        "ING-010",
+        "ING-011",
+        "ING-018",
+        "ING-020",
+        "ING-021",
+        "ING-031",
+        "ING-034"
+      ]
+    },
+    "f2Rederived": {
+      "orders": 79,
+      "links": 82,
+      "unlinked": 13,
+      "user13c": 3,
+      "dekker": 10
+    },
+    "e1Rederived": {
+      "orders": 3,
+      "recognitionAmounts": [
+        12000.0,
+        6000.0,
+        12000.0
+      ],
+      "total": 30000.0,
+      "operationsDone": 2,
+      "operationsMissing": 1
+    },
+    "e2Rederived": {
+      "accounts": 23,
+      "blankNormalBalance": 8,
+      "accountCodes": [
+        "4000",
+        "5000",
+        "6100",
+        "6200",
+        "6300",
+        "6310",
+        "6400",
+        "6500"
+      ]
+    }
+  },
+  "limitations": [
+    "historical stdout of stage final_check_after_manifest (2026-12-16T02:12:37Z) is unrecoverable; no reconstruction attempted",
+    "no live production or staging read (invalid_grant carried from R2.1); F6 remains UNPROVEN_BLOCKED_AUTH",
+    "companion documents are not certified; their edits do not change package identity and are not detected by design",
+    "checker output is a static boundary+integrity result, not proof of runtime behaviour"
+  ]
+}
