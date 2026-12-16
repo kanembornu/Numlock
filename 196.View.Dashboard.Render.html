@@ -333,14 +333,14 @@
         approvedTargetPresentation.map(function(target)
         {
           return `
-            <li class="target-reference-card" style="background: transparent; border: 1px solid var(--card-border); border-radius: var(--radius-card);">
-              <div class="target-reference-card-grid" style="display: grid; grid-template-columns: 24px 1fr; gap: 8px; align-items: start;">
+            <li class="rounded-xl bg-slate-50">
+              <div class="target-reference-card-heading">
                 <span class="target-reference-icon" aria-hidden="true"><i class="fas ${target.icon}"></i></span>
-                <div class="target-reference-card-content">
-                  <div class="target-reference-card-title text-slate-600">${target.label}</div>
-                  <div class="target-reference-card-value font-bold text-slate-900">${target.value}</div>
-                  <div class="target-reference-card-meta text-slate-600">${target.description}</div>
-                </div>
+                <div class="target-reference-card-title text-slate-600">${target.label}</div>
+              </div>
+              <div class="target-reference-card-body min-w-0">
+                <div class="target-reference-card-value mt-1 font-bold text-slate-900">${target.value}</div>
+                <div class="target-reference-card-meta mt-1 text-slate-600">${target.description}</div>
               </div>
             </li>
           `;
@@ -1516,24 +1516,12 @@
           '<div class="serving-type-meter-slot"><div class="hot-cold-meter" title="COGS ' + formatChartCurrency(item.cogs) + '"><span style="width:' + width.toFixed(1) + '%"></span></div></div></div></article>';
       }).join("");
 
-      var revenueLeaderCard = '<div class="nm-serving-leader-card">' +
-        '<div class="nm-serving-leader-label">Revenue Leader</div>' +
-        '<div class="nm-serving-leader-row">' +
-        '<span class="nm-serving-leader-name">' + escapeUiHtml(revenueLeader ? revenueLeader.label : "—") + '</span>' +
-        '<span class="nm-serving-leader-value">+' + formatChartCurrency(revenueDifference) + '</span>' +
-        '</div>' +
-        '</div>';
-
-      var marginLeaderCard = '<div class="nm-serving-leader-card">' +
-        '<div class="nm-serving-leader-label">Margin Leader</div>' +
-        '<div class="nm-serving-leader-row">' +
-        '<span class="nm-serving-leader-name">' + escapeUiHtml(marginLeader ? marginLeader.label : "—") + '</span>' +
-        '<span class="nm-serving-leader-value">+' + marginDifference.toFixed(1) + ' pts</span>' +
-        '</div>' +
-        '</div>';
-
       hotColdElements.hotColdComparison.innerHTML =
-        '<div class="nm-serving-card-grid">' + cards + revenueLeaderCard + marginLeaderCard + '</div>';
+        '<div class="hot-cold-card-grid">' + cards + '</div>' +
+        '<section class="hot-cold-performance" aria-label="Performance comparison"><div class="hot-cold-performance-grid">' +
+        '<div class="serving-comparison-item"><div class="serving-comparison-label">Revenue Leader</div><div class="serving-comparison-result"><div class="serving-comparison-leader">' + escapeUiHtml(revenueLeader ? revenueLeader.label : "—") + '</div><div class="serving-comparison-value">+' + formatChartCurrency(revenueDifference) + '</div></div></div>' +
+        '<div class="serving-comparison-item"><div class="serving-comparison-label">Margin Leader</div><div class="serving-comparison-result"><div class="serving-comparison-leader">' + escapeUiHtml(marginLeader ? marginLeader.label : "—") + '</div><div class="serving-comparison-value">+' + marginDifference.toFixed(1) + ' pts</div></div></div>' +
+        '</div></section>';
     }
 
     function renderExpenseChart(expenseBreakdown)
@@ -1792,8 +1780,21 @@
         diagnosisContainer.innerHTML =
           diagnosis.slice(0, 2).map(renderDiagnosisCard).join("");
 
-        // Revenue/Profit Intelligence cards removed per owner directive (I01-I03).
-        // Presentation layer only; calculations (revenueIntelligence / profitIntelligence) remain unchanged.
+        diagnosisContainer.nextElementSibling.innerHTML =
+          '<div class="intelligence-summary-card intelligence-summary-card--revenue ' + revenueMovementClass + '">' +
+          '<span class="intelligence-summary-icon" aria-hidden="true"><i class="fas fa-arrow-trend-' + (Number(res.revenueIntelligence.growthRate) < 0 ? 'down' : 'up') + '"></i></span>' +
+          '<div class="intelligence-summary-content"><div class="intelligence-summary-title">Revenue Intelligence</div>' +
+          '<div class="intelligence-summary-value-row"><strong class="intelligence-summary-metric">' + res.revenueIntelligence.direction +
+          ' · ' + (Number(res.revenueIntelligence.growthRate) < 0 ? '(' + Math.abs(Number(res.revenueIntelligence.growthRate)).toFixed(1) + '%)' : isFinite(Number(res.revenueIntelligence.growthRate)) ? Number(res.revenueIntelligence.growthRate).toFixed(1) + '%' : 'Unavailable') + '</strong><span class="intelligence-summary-divider" aria-hidden="true"></span>' +
+          '<span class="insights-status-badge ' + revenueMovementClass + '">' + res.revenueIntelligence.momentum + '</span></div></div></div>' +
+          '<div class="intelligence-summary-card intelligence-summary-card--profit ' + profitMovementClass + '">' +
+          '<span class="intelligence-summary-icon" aria-hidden="true"><i class="fas fa-arrow-trend-' + (Number(res.profitIntelligence.changeRate) < 0 ? 'down' : 'up') + '"></i></span>' +
+          '<div class="intelligence-summary-content"><div class="intelligence-summary-title">Profit Intelligence</div>' +
+          '<div class="intelligence-summary-value-row"><strong class="intelligence-summary-metric">' + res.profitIntelligence.direction +
+          ' · ' + res.profitIntelligence.changeRate + '%</strong><span class="intelligence-summary-divider" aria-hidden="true"></span>' +
+          '<span class="insights-status-badge ' + profitMovementClass + '">' + res.profitIntelligence.status + '</span>' +
+          '<span class="intelligence-summary-divider" aria-hidden="true"></span><span class="intelligence-summary-meta">Rp ' +
+          res.summary.profit.toLocaleString("id-ID") + '</span></div></div></div>';
       }
 
       if (res.forecast)
@@ -2110,28 +2111,6 @@
             ? "bg-amber-100 text-amber-700"
             : "bg-red-100 text-red-700";
 
-        const maturityStages = [
-          { number: 1, label: "Startup", range: "(0-25)" },
-          { number: 2, label: "Developing", range: "(26-50)" },
-          { number: 3, label: "Stable", range: "(51-75)" },
-          { number: 4, label: "Advanced", range: "(76-100)" }
-        ];
-
-        const score = Number(res.businessMaturity.score);
-        const progressPercent = Number.isFinite(score)
-          ? Math.min(100, Math.max(0, score))
-          : 0;
-
-        const stageNodes = maturityStages.map(function(stage)
-        {
-          return `
-          <div class="nm-maturity-stage">
-            <div class="nm-maturity-node nm-maturity-number rounded-full bg-[#F97316] text-white font-bold text-center p-0">${stage.number}</div>
-            <span class="nm-maturity-stage-label">${stage.label}</span>
-            <span class="nm-maturity-range-label">${stage.range}</span>
-          </div>`;
-        }).join("");
-
         document.getElementById( "businessMaturityCard" ).innerHTML = `
         <div class="flex items-start gap-4">
           <span class="insights-card-icon" aria-hidden="true"><i class="fas fa-chart-line"></i></span>
@@ -2139,13 +2118,12 @@
             <div class="business-maturity-title text-slate-900">Business Maturity</div>
             <div class="business-maturity-summary"><div class="business-maturity-score text-3xl font-bold ${maturityColor}">${res.businessMaturity.score}</div>
             <div class="business-maturity-indicator"><span class="insights-status-badge ${maturityBadgeClass}">${res.businessMaturity.level}</span></div><div class="business-maturity-status text-slate-600">${res.businessMaturity.description}</div></div>
-            <!-- Business Maturity Timeline -->
-<div class="nm-maturity-timeline">
-  <div class="nm-maturity-track">
-    <div class="nm-maturity-fill" style="width: ${progressPercent}%"></div>
-  </div>
-  ${stageNodes}
-</div>
+            <div class="business-maturity-scale mt-5 grid grid-cols-4 text-center text-[10px] text-slate-600" aria-label="Business maturity scale">
+              <div><span class="business-maturity-node"></span><span class="business-maturity-stage-label">Startup</span><br>(0-25)</div>
+              <div><span class="business-maturity-node"></span><span class="business-maturity-stage-label">Developing</span><br>(26-50)</div>
+              <div class="text-amber-600"><span class="business-maturity-node business-maturity-node--active"></span><span class="business-maturity-stage-label">Stable</span><br>(51-75)</div>
+              <div><span class="business-maturity-node"></span><span class="business-maturity-stage-label">Advanced</span><br>(76-100)</div>
+            </div>
           </div>
         </div>`;
       }
@@ -2590,5 +2568,3 @@
     window.setProductsTabProfitabilityPage = setProductsTabProfitabilityPage;
     window.changeProductsTabProfitabilityPage = changeProductsTabProfitabilityPage;
     window.setProductsTabProfitabilityPageSize = setProductsTabProfitabilityPageSize;
-
-

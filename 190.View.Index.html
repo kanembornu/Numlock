@@ -254,8 +254,6 @@
         .finance-statement-row.finance-deduction-after-subtotal { margin-top: 8px; }
         .finance-statement-row.finance-final-total { margin-top: 3px; border-top: 2px solid var(--text-primary); border-bottom: 3px double var(--text-primary); color: var(--text-primary); font-size: var(--text-body-size); font-weight: var(--font-weight-bold); }
         .finance-expense-table th, .finance-expense-table td { padding: 7px 10px; line-height: 17px; vertical-align: middle; }
-#dashboardPanelInsights #riskList > .insights-status-badge { font-weight: 400; }
-
         .finance-expense-table thead th { padding-top: 6px; padding-bottom: 6px; }
         .finance-expense-table tbody th strong { display: block; line-height: 17px; }
         .finance-status-strip > div { display: flex; min-height: 44px; flex-direction: column; justify-content: center; padding: 8px 14px; background: var(--surface-2); }
@@ -380,9 +378,7 @@
       #dashboardPanelInsights #priorityMessage { font-size: var(--text-caption-size); line-height: var(--text-caption-line); }
       #dashboardPanelOverview #keyMetricsTitle,
       #dashboardPanelOverview #revenueChartTitle { font-size: var(--type-subtitle-size); font-weight: var(--font-weight-bold); letter-spacing: -0.025em; line-height: var(--type-subtitle-line); }
-      #dashboardPanelOverview .overview-kpi-value { font-size: 24px !important; font-weight: 700 !important; line-height: 30px !important; letter-spacing: -0.03em !important; white-space: normal !important; overflow: visible !important; text-overflow: unset !important; text-wrap: nowrap; }
-#dashboardPanelOverview .hf-kpi-card .overview-kpi-value,
-#productsPanelProfitability .overview-kpi-value { font-size: 24px !important; font-weight: 700 !important; line-height: 30px !important; letter-spacing: -0.03em !important; white-space: normal !important; overflow: visible !important; text-overflow: unset !important; text-wrap: nowrap; }
+      #dashboardPanelOverview .overview-kpi-value { font-size: var(--text-kpi-size); font-weight: var(--font-weight-bold); letter-spacing: -0.04em; line-height: var(--text-kpi-line); }
       #dashboardPanelOverview .hf-kpi-card > span:last-child { color: var(--text-muted); font-weight: var(--font-weight-normal); line-height: 16px; }
       #dashboardPanelOverview #revenueChartSection,
       #dashboardPanelOverview #topProductsSection { padding: 20px 20px 10px; }
@@ -580,10 +576,8 @@
       #dashboardPanelPerformance #categoryMixLegend .performance-detail-header > span:nth-child(2) { text-align: center !important; }
       #dashboardPanelPerformance #categoryMixLegend .performance-detail-row > span:nth-child(2) { text-align: center !important; white-space: nowrap !important; }
       #dashboardPanelPerformance #categoryPerformanceSection .ui-custom-select-listbox { left: auto; right: 0; }
-      #dashboardPanelPerformance #categoryPerformanceSection { position: relative; min-width: 0; overflow: visible; }
-      
-      #dashboardPanelPerformance #categoryPerformanceSection canvas { transform: translateY(20px); }
-#dashboardPanelPerformance #categoryMixDataLabels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; padding: 6px 4px; color: var(--text-muted); text-align: center; font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold); line-height: var(--text-caption-line); }
+      #dashboardPanelPerformance #categoryPerformanceSection { overflow: visible; }
+      #dashboardPanelPerformance #categoryMixDataLabels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; padding: 6px 4px; color: var(--text-muted); text-align: center; font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold); line-height: var(--text-caption-line); }
       #dashboardPanelPerformance #categoryMixDataLabels span { overflow-wrap: anywhere; }
       #dashboardPanelPerformance #categoryMixDataLabels.category-mix-side-labels { position: absolute; left: 4px; right: 4px; width: auto; min-height: 0; padding: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; column-gap: var(--category-mix-label-gap); row-gap: 12px; overflow: visible; }
       #dashboardPanelPerformance #categoryMixDataLabels.category-mix-side-labels > span > span { display: block; white-space: nowrap; }
@@ -591,10 +585,10 @@
         #dashboardPanelPerformance #categoryMixDataLabels.category-mix-side-labels + #categoryMixLegend { margin-top: 28px; }
         #dashboardPanelPerformance #categoryMixDataLabels.category-mix-side-labels:has(> span:nth-child(3)) + #categoryMixLegend { margin-top: 48px; }
       }
-      #dashboardPanelPerformance #categoryPerformanceTitle { white-space: nowrap; font-size: 18px; font-weight: 600; line-height: 1.3; }
+      #dashboardPanelPerformance #categoryPerformanceTitle { white-space: nowrap; }
       #dashboardPanelPerformance .category-mix-center { position: absolute; transform: translate(-50%, -50%); text-align: center; pointer-events: none; white-space: nowrap; }
       #dashboardPanelPerformance #hotColdChartSection { container-type: inline-size; }
-      #dashboardPanelPerformance #hotColdChartTitle { min-width: 0; white-space: nowrap; font-size: 18px; font-weight: 600; line-height: 1.3; }
+      #dashboardPanelPerformance #hotColdChartTitle { min-width: 0; white-space: nowrap; }
       #dashboardPanelPerformance .serving-title-short { display: none; }
       @container (max-width: 340px) {
         #dashboardPanelPerformance .serving-title-full { display: none; }
@@ -638,24 +632,24 @@
         @container (min-width: 658px) {
           .hf-overview-evidence { grid-template-columns: minmax(320px, 3fr) minmax(320px, 1fr) !important; }
         }
-        #dashboardPanelPerformance:not([hidden]) { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); grid-template-rows: max-content auto auto; align-content: stretch; column-gap: 12px; row-gap: 6px; }
+        #dashboardPanelPerformance:not([hidden]) { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); grid-template-rows: max-content max-content minmax(0, 1fr); align-content: stretch; column-gap: 15px; row-gap: 6px; overflow-y: auto; }
         #dashboardPanelPerformance > section,
         #dashboardPanelPerformance > div { min-height: 0; height: auto; margin: 0; }
         #dashboardPanelPerformance #performanceSnapshotSection { grid-column: 1 / -1; }
         #dashboardPanelPerformance #performanceSnapshotSection > .mb-2 { display: none; }
-        #dashboardPanelPerformance #productProfitabilitySection { grid-column: span 8; display: grid; grid-template-rows: max-content minmax(0, 1fr) max-content; align-content: stretch; align-self: stretch; gap: 6px; height: auto; max-height: none; }
-        #dashboardPanelPerformance #productProfitabilityWrapper { height: auto; min-height: 0; max-height: none; }
+        #dashboardPanelPerformance #productProfitabilitySection { grid-column: span 9; display: grid; grid-template-rows: max-content minmax(0, 1fr) max-content; align-content: stretch; align-self: start; gap: 6px; min-height: 395px; height: auto; max-height: none; }
+        #dashboardPanelPerformance #productProfitabilityWrapper { height: 100%; min-height: 0; max-height: none; }
         #dashboardPanelPerformance .product-profitability-header { display: flex; min-width: 0; align-items: flex-start; justify-content: space-between; gap: 12px; }
         #dashboardPanelPerformance .product-profitability-action { flex: 0 0 auto; min-height: 28px; border: 1px solid var(--card-border); border-radius: 8px; padding: 4px 9px; background: var(--surface-1); color: var(--text-secondary); font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold); line-height: var(--text-caption-line); }
         #dashboardPanelPerformance .product-profitability-formula { display: flex; min-height: 24px; align-items: center; gap: 6px; border-radius: 7px; padding: 5px 8px; background: var(--surface-2); color: var(--text-muted); font-size: var(--type-chart-label-size); font-weight: var(--font-weight-semibold); line-height: var(--type-chart-label-line); }
         #dashboardPanelPerformance .product-profitability-formula i { font-size: var(--type-chart-label-size); }
-        #dashboardPanelPerformance #performanceSecondaryGrid { display: grid; grid-column: span 12; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0; align-items: stretch; min-height: auto; }
-        
-        #dashboardPanelPerformance #categoryPerformanceSection { position: relative; min-width: 0; overflow: visible; }
-        #dashboardPanelPerformance #hotColdChartSection { position: relative; min-width: 0; overflow: visible; }
+        #dashboardPanelPerformance #performanceSecondaryGrid { display: grid; grid-column: span 11; grid-template-columns: minmax(0, 1fr) minmax(312px, 1fr); gap: 10px; padding: 10px; border: 1px solid var(--card-border); border-radius: var(--radius-card); background: var(--surface-1); box-shadow: var(--card-shadow); align-items: start; align-content: start; min-height: 0; contain: size; }
+        #dashboardPanelPerformance #performanceSecondaryGrid > section { min-width: 0; min-height: 0; height: auto; overflow: hidden; border: 0 !important; background: transparent !important; box-shadow: none !important; display: flex; flex-direction: column; }
+        #dashboardPanelPerformance #categoryPerformanceSection { overflow: hidden; }
+        #dashboardPanelPerformance #hotColdChartSection { overflow: hidden; }
         #dashboardPanelPerformance #performanceDecisionRow { display: grid; height: 100%; min-height: 0; max-height: none; grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: stretch; }
         #dashboardPanelPerformance #performanceDecisionRow > section { min-width: 0; min-height: 0; height: 100%; margin: 0; }
-        #dashboardPanelPerformance #expenseChartSection { min-height: 0; display: flex; flex-direction: column; overflow: visible; padding: 12px; }
+        #dashboardPanelPerformance #expenseChartSection { min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding: 12px; }
         #dashboardPanelPerformance #expenseChartSection > .mb-2 { min-height: 40px; flex: 0 0 40px; margin-bottom: 15px; }
         #dashboardPanelPerformance #expenseChartTitle { color: var(--text-primary); font-size: var(--text-section-size) !important; font-weight: var(--font-weight-semibold) !important; line-height: var(--text-section-line) !important; }
         #dashboardPanelPerformance #expenseChartSection > .mb-2 p { margin-top: 0; color: var(--text-secondary); font-size: var(--text-caption-size); font-weight: var(--font-weight-normal); line-height: var(--text-caption-line); }
@@ -675,7 +669,7 @@
         #dashboardPanelPerformance .expense-driver-meter { height: 4px; overflow: hidden; border-radius: 999px; background: var(--surface-2); }
         #dashboardPanelPerformance .expense-driver-fill { display: block; height: 100%; border-radius: inherit; background: var(--success); }
         #dashboardPanelPerformance .expense-driver-share { color: var(--text-secondary); font-size: var(--type-chart-label-size); font-weight: var(--font-weight-semibold); line-height: var(--type-chart-label-line); text-align: right; }
-        #dashboardPanelPerformance #performanceInsightsPanel { display: flex; min-height: 0; flex-direction: column; padding: 12px; border: 1px solid var(--card-border); border-radius: 12px; background: var(--surface-1); box-shadow: var(--card-shadow); overflow: visible; }
+        #dashboardPanelPerformance #performanceInsightsPanel { display: flex; min-height: 0; flex-direction: column; padding: 12px; border: 1px solid var(--card-border); border-radius: 12px; background: var(--surface-1); box-shadow: var(--card-shadow); overflow: hidden; }
         #dashboardPanelPerformance .performance-insights-header { display: flex; min-height: 40px; flex: 0 0 40px; flex-direction: column; gap: 0; margin-bottom: 12px; }
         #dashboardPanelPerformance #performanceInsightsTitle { flex: 0 0 auto; color: var(--text-primary); font-size: var(--text-section-size) !important; font-weight: var(--font-weight-semibold) !important; line-height: var(--text-section-line) !important; white-space: nowrap; }
         #dashboardPanelPerformance .performance-insights-header p { min-width: 0; margin: 0; color: var(--text-secondary); font-size: var(--text-caption-size); font-weight: var(--font-weight-normal); line-height: var(--text-caption-line); white-space: nowrap; }
@@ -723,22 +717,16 @@
         #dashboardPanelPerformance .performance-kpi-badge--semantic-negative { background: var(--critical-soft); color: var(--critical); }
         #dashboardPanelPerformance .performance-kpi-badge--semantic-warning { background: var(--warning-soft); color: var(--warning); }
         #dashboardPanelPerformance .performance-kpi-badge--semantic-info { background: var(--info-soft); color: var(--info); }
-        /* Gross Margin badge specific colors - override renderer tone classes */
-        #dashboardPanelPerformance .performance-kpi-badge--green { background: #D1FAE5; color: #065F46; }
-        #dashboardPanelPerformance .performance-kpi-badge--red { background: #FEE2E2; color: #991B1B; }
-        #dashboardPanelPerformance .performance-kpi-badge--neutral { background: #F1F5F9; color: #475569; }
-        #dashboardPanelPerformance .category-mix-center { position: absolute; top: 50%; left: 50%; width: 112px; transform: translate(-50%, -50%) translateY(20px); color: var(--text-primary); text-align: center; pointer-events: none; }
+        #dashboardPanelPerformance .category-mix-center { position: absolute; top: 50%; left: 50%; width: 112px; transform: translate(-50%, -50%); color: var(--text-primary); text-align: center; pointer-events: none; }
         #dashboardPanelPerformance .performance-detail-list { display: grid; gap: 6px; margin-top: 10px; }
         #dashboardPanelPerformance .performance-detail-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; color: var(--text-secondary); font-size: var(--type-chart-label-size); }
         #dashboardPanelPerformance .performance-detail-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 999px; }
         #dashboardPanelPerformance .performance-comparison-shell { min-height: 232px; }
         #dashboardPanelPerformance #hotColdWrapper { position: relative; display: flex; min-height: 0; flex: 1 1 auto; overflow: hidden; }
-        #dashboardPanelPerformance .hot-cold-comparison { width: 100%; min-width: 0; }
-
-/* Hot/Cold metric cards — shared internal structure */
-#dashboardPanelPerformance .hot-cold-card { box-sizing: border-box; display: flex; height: 100%; min-width: 0; min-height: 0; flex-direction: column; background: var(--surface-1); }
-#dashboardPanelPerformance .hot-cold-card .hot-cold-label { display: flex; min-height: 30px; align-items: center; padding: 0 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold); line-height: var(--text-caption-line); }
-
+        #dashboardPanelPerformance .hot-cold-comparison { box-sizing: border-box; display: flex; width: 100%; min-height: 0; flex: 1 1 auto; flex-direction: column; gap: 10px; }
+        #dashboardPanelPerformance .hot-cold-card-grid { display: grid; height: 215px; min-height: 215px; max-height: 215px; flex: 0 0 215px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+        #dashboardPanelPerformance .hot-cold-card { box-sizing: border-box; display: flex; height: 100%; min-width: 0; min-height: 0; flex-direction: column; border: 1px solid var(--card-border); border-radius: 8px; background: var(--surface-1); }
+        #dashboardPanelPerformance .hot-cold-card .hot-cold-label { display: flex; min-height: 30px; align-items: center; padding: 0 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold); line-height: var(--text-caption-line); }
         #dashboardPanelPerformance .serving-type-card-body { display: grid; min-height: 0; flex: 1 1 auto; grid-template-rows: minmax(0, 1fr) 6px; row-gap: 12px; padding: 4px 10px 12px; }
         #dashboardPanelPerformance .serving-type-card-metrics { display: grid; height: 100%; min-height: 0; grid-template-rows: repeat(3, auto); align-content: space-between; row-gap: 8px; }
         #dashboardPanelPerformance .serving-type-metric { display: grid; min-width: 0; row-gap: 1px; }
@@ -748,197 +736,21 @@
         #dashboardPanelPerformance .serving-type-margin-value { font-size: var(--text-component-size); }
         #dashboardPanelPerformance .serving-type-margin-value { line-height: 20px; }
         #dashboardPanelPerformance .serving-type-metric-label { color: var(--text-muted); font-size: var(--type-chart-label-size); font-weight: var(--font-weight-medium); line-height: var(--type-chart-label-line); }
+        #dashboardPanelPerformance .hot-cold-card:nth-child(1) .hot-cold-label { background: var(--surface-1); color: var(--text-secondary); }
+        #dashboardPanelPerformance .hot-cold-card:nth-child(2) .hot-cold-label { background: var(--surface-1); color: var(--text-secondary); }
         #dashboardPanelPerformance .hot-cold-meter { width: 100%; height: 6px; margin: 0; align-self: end; overflow: hidden; border-radius: 999px; background: var(--border-subtle); }
         #dashboardPanelPerformance .serving-type-meter-slot { display: flex; height: 6px; align-items: flex-end; }
         #dashboardPanelPerformance .hot-cold-meter > span { display: block; height: 100%; border-radius: inherit; background: var(--palette-navy); }
         #dashboardPanelPerformance .hot-cold-card:nth-child(1) .hot-cold-meter > span { background: var(--palette-accent); }
-
-/* Serving Type Performance — internal four-card grid */
-#dashboardPanelPerformance #hotColdChartSection .nm-serving-heading-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-}
-
-#dashboardPanelPerformance #hotColdChartSection .nm-serving-card-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  align-items: stretch;
-  width: 100%;
-}
-
-/* Hot/Cold metric cards — direct grid children */
-#dashboardPanelPerformance #hotColdChartSection .hot-cold-card,
-#dashboardPanelPerformance #hotColdChartSection .nm-serving-leader-card {
-  min-width: 0;
-  box-sizing: border-box;
-  background: #FFFFFF;
-  border: 1px solid #E2DCD2;
-  border-radius: var(--radius-card);
-}
-
-#dashboardPanelPerformance #hotColdChartSection .hot-cold-card {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  height: 100%;
-}
-
-/* Hot card header — orange */
-#dashboardPanelPerformance #hotColdChartSection .hot-cold-card:nth-child(1) .hot-cold-label {
-  background: #F97316 !important;
-  color: #FFFFFF !important;
-  text-align: center !important;
-  align-items: center !important;
-  justify-content: center !important;
-  border-radius: var(--radius-card) var(--radius-card) 0 0;
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-/* Cold card header — navy */
-#dashboardPanelPerformance #hotColdChartSection .hot-cold-card:nth-child(2) .hot-cold-label {
-  background: #1B2B50 !important;
-  color: #FFFFFF !important;
-  text-align: center !important;
-  align-items: center !important;
-  justify-content: center !important;
-  border-radius: var(--radius-card) var(--radius-card) 0 0;
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-/* Metric card body */
-#dashboardPanelPerformance #hotColdChartSection .serving-type-card-body {
-  display: grid;
-  min-height: 0;
-  flex: 1 1 auto;
-  grid-template-rows: minmax(0, 1fr) 6px;
-  row-gap: 12px;
-  padding: 4px 10px 12px;
-}
-
-#dashboardPanelPerformance #hotColdChartSection .serving-type-card-metrics {
-  display: grid;
-  height: 100%;
-  min-height: 0;
-  grid-template-rows: repeat(3, auto);
-  align-content: space-between;
-  row-gap: 8px;
-}
-
-#dashboardPanelPerformance #hotColdChartSection .serving-type-metric {
-  display: grid;
-  min-width: 0;
-  row-gap: 1px;
-}
-
-#dashboardPanelPerformance #hotColdChartSection .serving-type-metric-value {
-  overflow: hidden;
-  color: var(--text-primary);
-  font-size: var(--text-body-size);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--text-body-line);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-#dashboardPanelPerformance #hotColdChartSection .serving-type-revenue-value {
-  font-size: var(--text-component-size);
-  font-weight: var(--font-weight-bold);
-  line-height: var(--text-component-line);
-}
-
-#dashboardPanelPerformance #hotColdChartSection .serving-type-gross-margin-value,
-#dashboardPanelPerformance #hotColdChartSection .serving-type-margin-value {
-  font-size: var(--text-component-size);
-}
-
-#dashboardPanelPerformance #hotColdChartSection .serving-type-margin-value {
-  line-height: 20px;
-}
-
-#dashboardPanelPerformance #hotColdChartSection .serving-type-metric-label {
-  color: var(--text-muted);
-  font-size: var(--type-chart-label-size);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--type-chart-label-line);
-}
-
-#dashboardPanelPerformance #hotColdChartSection .hot-cold-meter {
-  width: 100%;
-  height: 6px;
-  margin: 0;
-  align-self: end;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--border-subtle);
-}
-
-#dashboardPanelPerformance #hotColdChartSection .serving-type-meter-slot {
-  display: flex;
-  height: 6px;
-  align-items: flex-end;
-}
-
-#dashboardPanelPerformance #hotColdChartSection .hot-cold-meter > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--palette-navy);
-}
-
-#dashboardPanelPerformance #hotColdChartSection .hot-cold-card:nth-child(1) .hot-cold-meter > span {
-  background: var(--palette-accent);
-}
-
-/* Leader cards — independent cards in the grid */
-#dashboardPanelPerformance #hotColdChartSection .nm-serving-leader-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 10px 12px;
-  gap: 6px;
-  min-height: 64px;
-}
-
-#dashboardPanelPerformance #hotColdChartSection .nm-serving-leader-label {
-  color: var(--text-muted);
-  font-size: var(--type-chart-label-size);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--type-chart-label-line);
-}
-
-#dashboardPanelPerformance #hotColdChartSection .nm-serving-leader-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  min-width: 0;
-}
-
-#dashboardPanelPerformance #hotColdChartSection .nm-serving-leader-name {
-  overflow: hidden;
-  color: var(--text-primary);
-  font-size: var(--text-body-size);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--text-body-line);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  min-width: 0;
-}
-
-#dashboardPanelPerformance #hotColdChartSection .nm-serving-leader-value {
-  flex: 0 0 auto;
-  color: var(--success);
-  font-size: var(--type-chart-label-size);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--type-chart-label-line);
-  text-align: right;
-  white-space: nowrap;
-}
-
-/* Phase 7B.3 — Row 2B clean reconciliation */
+        #dashboardPanelPerformance .hot-cold-performance { height: 42px; min-height: 42px; max-height: 42px; flex: 0 0 42px; }
+        #dashboardPanelPerformance .hot-cold-performance-grid { box-sizing: border-box; display: grid; height: 42px; min-height: 42px; max-height: 42px; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--surface-1); }
+        #dashboardPanelPerformance .serving-comparison-item { display: grid; min-width: 0; grid-template-rows: repeat(2, 16px); align-content: center; padding: 1px 10px; }
+        #dashboardPanelPerformance .serving-comparison-item + .serving-comparison-item { border-left: 1px solid var(--border-subtle); }
+        #dashboardPanelPerformance .serving-comparison-label { color: var(--text-muted); font-size: var(--type-chart-label-size); font-weight: var(--font-weight-medium); line-height: var(--type-chart-label-line); }
+        #dashboardPanelPerformance .serving-comparison-result { display: flex; min-width: 0; align-items: baseline; justify-content: space-between; gap: 8px; }
+        #dashboardPanelPerformance .serving-comparison-leader { overflow: hidden; color: var(--text-primary); font-size: var(--text-body-size); font-weight: var(--font-weight-semibold); line-height: var(--text-body-line); text-overflow: ellipsis; white-space: nowrap; }
+        #dashboardPanelPerformance .serving-comparison-value { flex: 0 0 auto; color: var(--success); font-size: var(--type-chart-label-size); font-weight: var(--font-weight-medium); line-height: var(--type-chart-label-line); text-align: right; white-space: nowrap; }
+                /* Phase 7B.3 — Row 2B clean reconciliation */
 
         /* Category Mix card geometry. */
         #dashboardPanelPerformance #categoryPerformanceSection {
@@ -958,9 +770,9 @@
 
         #dashboardPanelPerformance #categoryPerformanceTitle,
         #dashboardPanelPerformance #hotColdChartTitle {
-          font-size: 18px;
-          font-weight: 600;
-          line-height: 1.3;
+          font-size: var(--text-body-size);
+          font-weight: var(--font-weight-bold);
+          line-height: var(--text-body-line);
         }
 
         #dashboardPanelPerformance #categoryPerformanceSection > .mb-2 label {
@@ -1057,7 +869,10 @@
           overflow: hidden;
           border: 1px solid var(--border-subtle) !important;
           border-radius: 10px;
-                  }
+          background: var(--surface-2) !important;
+          box-shadow: none !important;
+          padding: 12px !important;
+        }
 
 
 
@@ -1244,10 +1059,14 @@
 
         /* Phase 7B.3 — Category Mix composition correction */
 
+        #dashboardPanelPerformance #categoryPerformanceSection,
+        #dashboardPanelPerformance #hotColdChartSection {
+          background: var(--surface-1) !important;
+        }
+
         #dashboardPanelPerformance #categoryPerformanceTitle {
-          font-size: 18px;
-          font-weight: 600;
-          line-height: 1.3;
+          font-size: var(--text-caption-size);
+          line-height: var(--text-caption-line);
         }
 
         #dashboardPanelPerformance #categoryPerformanceWrapper {
@@ -1366,10 +1185,17 @@
 
         /* Phase 7B.3 — Category Mix leader-label reconciliation */
 
+        /* Both Row 2B inner surfaces must be true white. */
+        #dashboardPanelPerformance #categoryPerformanceSection,
+        #dashboardPanelPerformance #hotColdChartSection {
+          background-color: #ffffff !important;
+        }
+
+        /* Category Mix heading reduced for mockup density. */
         #dashboardPanelPerformance #categoryPerformanceTitle {
-          font-size: 18px;
-          font-weight: 600;
-          line-height: 1.3;
+          font-size: var(--type-chart-label-size) !important;
+          font-weight: var(--font-weight-bold) !important;
+          line-height: var(--type-chart-label-line) !important;
         }
 
         /*
@@ -1501,9 +1327,8 @@
         /* Phase 7B.3 — Category Mix leader-label fine reconciliation */
 
         #dashboardPanelPerformance #categoryPerformanceTitle {
-          font-size: 18px;
-          font-weight: 600;
-          line-height: 1.3;
+          font-size: var(--type-chart-label-size) !important;
+          line-height: var(--type-chart-label-line) !important;
         }
 
         #dashboardPanelPerformance #performanceSecondaryGrid #categoryPerformanceSection { overflow: visible !important; }
@@ -1577,11 +1402,25 @@
           border-bottom: 0 !important;
         }
 
+        #dashboardPanelPerformance #categoryPerformanceSection,
+        #dashboardPanelPerformance #hotColdChartSection {
+          background: #ffffff !important;
+          background-color: #ffffff !important;
+        }
+
+        /* Phase 7B.3 — Category Mix typography and leader cleanup */
+
+        /* Match Business Mix white surface. */
+        #dashboardPanelPerformance #categoryPerformanceSection {
+          background: var(--surface-1) !important;
+          background-color: var(--surface-1) !important;
+        }
+
         /* Category Mix heading. */
         #dashboardPanelPerformance #categoryPerformanceTitle {
-          font-size: 18px;
-          font-weight: 600;
-          line-height: 1.3;
+          font-size: var(--text-component-size) !important;
+          font-weight: var(--font-weight-bold) !important;
+          line-height: var(--text-component-line) !important;
         }
 
         /* Full-width detail grid below doughnut. */
@@ -1998,28 +1837,44 @@
          * creating the requested breathing room above the grid.
          */
         #dashboardPanelPerformance #categoryMixLegend {
-          top: 227px !important;
+          top: 222px !important;
           left: 4px !important;
           right: 4px !important;
         }
 
-        /* Phase 7B.3 — Row 2B natural stretch */
+        /* Phase 7B.3 — Row 2B final bottom alignment */
 
         /*
-         * Both inner cards stretch to the outer row height instead of a
-         * fixed pixel height, so Category Mix, Serving Performance and
-         * Product Profitability share one bottom edge at every width.
+         * TOP POSITION IS APPROVED / FROZEN.
          *
-         * min-height 348px is the measured floor that keeps the complete
-         * Kind table (4 rows incl. Fresh) inside the card; the absolutely
-         * positioned legend cannot contribute to intrinsic height.
+         * Keep translateY(-10px) exactly as-is.
+         * Extend only the bottom edge by an additional 12px.
+         *
+         * Previous:
+         *   height = 100% + 10px
+         *
+         * Final:
+         *   height = 100% + 22px
+         *
+         * Net result:
+         * - top unchanged
+         * - chart/header unchanged
+         * - Category Mix grid screen position unchanged
+         * - bottom moves down 12px to align with
+         *   Product Profitability formula footer
          */
         #dashboardPanelPerformance #categoryPerformanceSection,
         #dashboardPanelPerformance #hotColdChartSection {
-          height: auto !important;
-          min-height: 348px !important;
-          transform: none !important;
+          height: calc(316px + 14px) !important;
+          min-height: calc(316px + 14px) !important;
+          transform: translateY(-10px) !important;
           align-self: stretch !important;
+        }
+
+        #dashboardPanelPerformance #performanceSecondaryGrid #categoryPerformanceSection,
+        #dashboardPanelPerformance #performanceSecondaryGrid #hotColdChartSection {
+          background: transparent !important;
+          background-color: transparent !important;
         }
 
         #dashboardPanelPerformance #categoryMixLegend .performance-detail-header > span:nth-child(2) {
@@ -2038,9 +1893,9 @@
 
         #dashboardPanelPerformance #hotColdChartTitle {
           color: var(--text-primary);
-          font-size: 18px;
-          font-weight: 600;
-          line-height: 1.3;
+          font-size: var(--text-component-size) !important;
+          font-weight: var(--font-weight-bold) !important;
+          line-height: var(--text-component-line) !important;
         }
 
 #dashboardPanelInsights:not([hidden]) { display: grid; grid-template-columns: minmax(0, 482fr) minmax(0, 619fr); gap: 14px; overflow: hidden; }
@@ -2059,10 +1914,12 @@
         #dashboardPanelInsights #riskOpportunitySection,
         #dashboardPanelInsights #businessMaturityCard { margin: 0; padding: 12px 16px; border: 1px solid var(--card-border); border-radius: var(--radius-card); background: var(--surface-1); }
         #dashboardPanelInsights #businessPriorityRegion { height: auto; overflow: hidden; }
+        #dashboardPanelInsights #diagnosisSection,
         #dashboardPanelInsights #recommendationsSection,
+        #dashboardPanelInsights #riskOpportunitySection,
         #dashboardPanelInsights #businessMaturityCard,
         #dashboardPanelInsights #actionRoadmapCard,
-        #dashboardPanelInsights #kpiTargetReference { min-height: 0; height: auto; overflow: visible; border: 1px solid var(--card-border); border-radius: var(--radius-card); background: transparent; }
+        #dashboardPanelInsights #kpiTargetReference { min-height: 0; height: auto; overflow: hidden; }
         #dashboardPanelInsights #diagnosisContainer { min-height: 0; margin-left: 38px; overflow: visible; }
         #dashboardPanelInsights #diagnosisContainer > div { padding-top: 2px; padding-bottom: 2px; }
         #dashboardPanelInsights #diagnosisContainer h4 { font-size: var(--text-body-size); }
@@ -2070,34 +1927,21 @@
         #dashboardPanelInsights .business-signal-marker { display: flex; align-items: center; gap: 6px; }
         #dashboardPanelInsights .business-signal-marker::before { width: 5px; height: 5px; flex: 0 0 5px; border-radius: 9999px; background: var(--brand); content: ""; }
         #dashboardPanelInsights #intelligenceMetricContext { margin-top: 1px; margin-left: 38px; padding-top: 3px; }
-        #dashboardPanelInsights #intelligenceMetricContext > .intelligence-summary-card { display: grid; min-height: 0; height: auto; grid-template-columns: 32px minmax(0, 1fr); align-items: center; column-gap: 6px; padding: 6px; border: 1px solid var(--brand); border-radius: var(--radius-card); background: transparent; }
-        #dashboardPanelInsights .intelligence-summary-icon { display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; border-radius: 8px; font-size: var(--icon-glyph-size); background: transparent; color: inherit; }
+        #dashboardPanelInsights #intelligenceMetricContext > .intelligence-summary-card { display: grid; height: 56px; grid-template-columns: 32px minmax(0, 1fr); align-items: center; column-gap: 10px; padding: 6px 10px; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--surface-2); }
+        #dashboardPanelInsights .intelligence-summary-icon { display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 8px; font-size: var(--icon-glyph-size); }
         #dashboardPanelInsights .intelligence-summary-card--revenue .intelligence-summary-icon,
-        #dashboardPanelInsights .intelligence-summary-card--profit .intelligence-summary-icon { background: transparent; color: inherit; }
-        #dashboardPanelInsights .intelligence-summary-card--revenue.up .intelligence-summary-icon i { color: var(--success); }
-        #dashboardPanelInsights .intelligence-summary-card--revenue.down .intelligence-summary-icon i { color: var(--critical); }
-        #dashboardPanelInsights .intelligence-summary-card--profit.up .intelligence-summary-icon i { color: var(--success); }
-        #dashboardPanelInsights .intelligence-summary-card--profit.down .intelligence-summary-icon i { color: var(--critical); }
-        #dashboardPanelInsights .intelligence-summary-card--revenue.stable .intelligence-summary-icon i { color: var(--text-disabled); }
-        #dashboardPanelInsights .intelligence-summary-card--profit.stable .intelligence-summary-icon i { color: var(--text-disabled); }
+        #dashboardPanelInsights .intelligence-summary-card--profit .intelligence-summary-icon { background: var(--bg-icon-dashboard); color: var(--fg-icon-dashboard); }
         #dashboardPanelInsights .intelligence-summary-content { min-width: 0; align-self: center; }
         #dashboardPanelInsights .intelligence-summary-title { font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold); line-height: var(--text-caption-line); }
         #dashboardPanelInsights .intelligence-summary-value-row { display: flex; min-width: 0; align-items: center; gap: 8px; margin-top: 2px; white-space: nowrap; }
-        #dashboardPanelInsights .intelligence-summary-value-row .intelligence-summary-metric { color: inherit; }
-        #dashboardPanelInsights .intelligence-summary-card--revenue.up .intelligence-summary-value-row .intelligence-summary-metric,
-#dashboardPanelInsights .intelligence-summary-card--profit.up .intelligence-summary-value-row .intelligence-summary-metric { color: var(--success) !important; }
-        #dashboardPanelInsights .intelligence-summary-card--revenue.down .intelligence-summary-value-row .intelligence-summary-metric,
-        #dashboardPanelInsights .intelligence-summary-card--profit.down .intelligence-summary-value-row .intelligence-summary-metric { color: var(--critical) !important; }
-        #dashboardPanelInsights .intelligence-summary-card--revenue.stable .intelligence-summary-value-row .intelligence-summary-metric,
-        #dashboardPanelInsights .intelligence-summary-card--profit.stable .intelligence-summary-value-row .intelligence-summary-metric { color: var(--text-disabled) !important; }
-        #dashboardPanelInsights .intelligence-summary-metric { display: none; }
-        #dashboardPanelInsights .intelligence-summary-divider { display: none; }
+        #dashboardPanelInsights .intelligence-summary-metric { font-size: var(--text-body-size); font-weight: var(--font-weight-bold); line-height: var(--text-body-line); }
+        #dashboardPanelInsights .intelligence-summary-divider { width: 1px; height: 14px; flex: 0 0 1px; background: var(--border-strong); }
         #dashboardPanelInsights .intelligence-summary-meta { color: var(--text-muted); font-size: var(--type-chart-label-size); line-height: var(--type-chart-label-line); }
         #dashboardPanelInsights #riskOpportunitySection { display: grid; grid-template-rows: 26px auto 32px; gap: 7px; }
         #dashboardPanelInsights #riskOpportunitySection > div { min-height: 0; overflow-wrap: anywhere; }
         #dashboardPanelInsights #riskOpportunitySection .risk-opportunity-heading h2 { font-size: var(--text-component-size); line-height: var(--text-component-line); }
-        #dashboardPanelInsights .risk-opportunity-cards { display: grid; min-height: 0; margin-left: 38px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 8px; background: transparent; }
-        #dashboardPanelInsights .risk-opportunity-card { min-width: 0; height: auto; padding: 8px; border: 1px solid var(--card-border); border-radius: var(--radius-card); background: transparent; }
+        #dashboardPanelInsights .risk-opportunity-cards { display: grid; min-height: 0; margin-left: 38px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 8px; }
+        #dashboardPanelInsights .risk-opportunity-card { min-width: 0; height: 100%; padding: 8px 10px; border: 1px solid var(--card-border); border-radius: 8px; background: var(--surface-2); }
         #dashboardPanelInsights .risk-opportunity-card-title { font-size: var(--text-body-size); line-height: var(--text-body-line); }
         #dashboardPanelInsights #riskLevel,
         #dashboardPanelInsights #growthStatus { font-size: var(--text-caption-size); }
@@ -2105,29 +1949,21 @@
         #dashboardPanelInsights #riskList > .insights-status-badge,
         #dashboardPanelInsights #growthMessage { font-size: var(--text-caption-size); line-height: var(--text-caption-line); }
         #dashboardPanelInsights #intelligenceDirectionContext { padding-top: 7px; }
-        #dashboardPanelInsights #businessMaturityCard { display: block; background: var(--surface-1); }
+        #dashboardPanelInsights #businessMaturityCard { display: block; }
         #dashboardPanelInsights #businessMaturityCard .business-maturity-title { font-size: var(--text-section-size); font-weight: var(--font-weight-bold); line-height: var(--text-section-line); }
         #dashboardPanelInsights #businessMaturityCard .business-maturity-summary { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 36px auto; column-gap: 16px; margin-top: 8px; }
         #dashboardPanelInsights #businessMaturityCard .business-maturity-score { grid-column: 1; grid-row: 1; line-height: 36px; }
         #dashboardPanelInsights #businessMaturityCard .business-maturity-indicator { display: flex; grid-column: 2; grid-row: 1; align-items: center; }
         #dashboardPanelInsights #businessMaturityCard .business-maturity-indicator .insights-status-badge { font-size: var(--text-caption-size); }
         #dashboardPanelInsights #businessMaturityCard .business-maturity-status { grid-column: 2; grid-row: 2; margin-top: 2px; font-size: var(--text-caption-size); font-weight: var(--font-weight-medium); line-height: var(--text-caption-line); }
-        #dashboardPanelInsights #businessMaturityCard .nm-maturity-timeline { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; width: 100%; margin-top: 16px; }
-        #dashboardPanelInsights #businessMaturityCard .nm-maturity-stage { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-width: 0; text-align: center; }
-        #dashboardPanelInsights #businessMaturityCard .nm-maturity-track { position: absolute; left: 12.5%; right: 12.5%; top: 13px; height: 2px; background: #D8D3C9; z-index: 0; overflow: hidden; }
-        #dashboardPanelInsights #businessMaturityCard .nm-maturity-fill { display: block; height: 100%; background: #1B2B50; }
-        #dashboardPanelInsights #businessMaturityCard .nm-maturity-stage-label { display: block; margin-top: 8px; font-size: 12px; font-weight: 600; color: #475569; line-height: 1.4; }
-        #dashboardPanelInsights #businessMaturityCard .nm-maturity-range-label { display: block; margin-top: 2px; font-size: 10px; font-weight: 400; color: #64748B; line-height: 1.4; }
-        /* Stage nodes: the renderer's arbitrary Tailwind bg utility is absent from the built sheet and .text-white is neutralized by the global cream override, so the accepted orange circle is restored here (mirrors .action-roadmap-node). */
-        #dashboardPanelInsights #businessMaturityCard .nm-maturity-node { display: inline-flex; width: 28px; height: 28px; flex: 0 0 28px; align-items: center; justify-content: center; border-radius: 9999px; background: var(--palette-accent); color: var(--text-on-dark) !important; font-size: 12px; font-weight: 700; line-height: 1; z-index: 2; }
         #dashboardPanelInsights #recommendationsSection,
         #dashboardPanelInsights #actionRoadmapCard { margin: 0; padding: 12px 16px; border: 1px solid var(--card-border); border-radius: var(--radius-card); background: var(--surface-1); }
         #dashboardPanelInsights #recommendationContainer { position: relative; display: grid; min-height: 0; align-content: space-between; overflow: hidden; }
         #dashboardPanelInsights #recommendationContainer::before { position: absolute; top: 18px; bottom: 18px; left: 13.5px; z-index: 0; width: 1px; background: var(--border-strong); content: ""; }
         #dashboardPanelInsights .recommendation-item { position: relative; z-index: 1; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 5px 0; }
         #dashboardPanelInsights .recommendation-node { position: relative; z-index: 1; }
-        #dashboardPanelInsights .recommendation-node-index { display: flex; width: 28px; height: 28px; align-items: center; justify-content: center; border-radius: 9999px; background: var(--palette-accent); color: #FFFFFF; font-size: var(--type-chart-label-size); font-weight: var(--font-weight-bold); line-height: 1; }
-        #dashboardPanelInsights .recommendation-node-index--active { background: var(--palette-accent); color: #FFFFFF; }
+        #dashboardPanelInsights .recommendation-node-index { display: flex; width: 28px; height: 28px; align-items: center; justify-content: center; border-radius: 9999px; background: var(--fg-icon-dashboard); color: var(--surface-1); font-size: var(--type-chart-label-size); font-weight: var(--font-weight-bold); line-height: 1; }
+        #dashboardPanelInsights .recommendation-node-index--active { background: var(--palette-accent); }
         #dashboardPanelInsights .recommendation-copy { margin-top: 6px; }
         #dashboardPanelInsights .recommendations-heading,
         #dashboardPanelInsights .action-roadmap-heading,
@@ -2135,27 +1971,33 @@
         #dashboardPanelInsights #recommendationsHeading,
         #dashboardPanelInsights .action-roadmap-title,
         #dashboardPanelInsights .target-reference-title { line-height: 28px; }
-        #dashboardPanelInsights .action-roadmap-grid { position: relative; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 16px; }
-        
-        
+        #dashboardPanelInsights .action-roadmap-grid,
+        #dashboardPanelInsights .business-maturity-scale { position: relative; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        #dashboardPanelInsights .action-roadmap-grid { margin-top: 16px; }
+        #dashboardPanelInsights .business-maturity-scale { margin-top: 20px; }
+        #dashboardPanelInsights .business-maturity-node { position: relative; z-index: 2; display: block; width: 8px; height: 8px; margin: 0 auto 10px; border-radius: 9999px; background: var(--border-strong); }
+        #dashboardPanelInsights .business-maturity-node--active { background: var(--palette-accent); }
+        #dashboardPanelInsights .business-maturity-stage-label { font-size: var(--text-body-size); font-weight: var(--font-weight-bold); line-height: var(--text-body-line); }
         #dashboardPanelInsights .action-roadmap-grid::before { position: absolute; top: 13px; right: 12.5%; left: 12.5%; height: 2px; background: color-mix(in srgb, var(--brand) 28%, transparent); content: ""; }
         #dashboardPanelInsights .action-roadmap-title { font-size: var(--text-section-size); font-weight: var(--font-weight-bold); line-height: var(--text-section-line); }
-        #dashboardPanelInsights .action-roadmap-node { position: relative; z-index: 1; background: var(--palette-accent); color: var(--fg-icon-dashboard); }
+        #dashboardPanelInsights .action-roadmap-node { position: relative; z-index: 1; }
         #dashboardPanelInsights .action-roadmap-week-label { font-size: var(--text-caption-size); line-height: var(--text-caption-line); }
         #dashboardPanelInsights .action-roadmap-item-title { font-size: var(--text-body-size); line-height: var(--text-body-line); }
         #dashboardPanelInsights .action-roadmap-item-description { font-size: var(--text-caption-size); line-height: var(--text-caption-line); }
-        
-        #dashboardPanelInsights #kpiTargetReference { margin-top: 4px; padding: 8px 12px; overflow: visible; border: 1px solid var(--card-border); border-radius: var(--radius-card); background: var(--surface-1); }
+        #dashboardPanelInsights .business-maturity-scale::before,
+        #dashboardPanelInsights .business-maturity-scale::after { position: absolute; top: 3px; height: 2px; content: ""; }
+        #dashboardPanelInsights .business-maturity-scale::before { z-index: 0; right: 12.5%; left: 12.5%; background: var(--border-subtle); }
+        #dashboardPanelInsights .business-maturity-scale::after { z-index: 1; right: 37.5%; left: 37.5%; background: var(--text-secondary); }
+        #dashboardPanelInsights #kpiTargetReference { margin-top: 4px; padding: 8px 16px; border: 1px solid var(--card-border); border-radius: var(--radius-card); background: var(--surface-1); }
         #dashboardPanelInsights .target-reference-title { font-size: var(--text-section-size); font-weight: var(--font-weight-bold); line-height: var(--text-section-line); }
         #dashboardPanelInsights #kpiTargetDetails { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; margin-left: 38px; }
         #dashboardPanelInsights #kpiTargetDetails > li { min-width: 0; padding: 8px; border: 1px solid var(--card-border); }
-        /* Target Reference: title, value and description have identical left alignment */
-        #dashboardPanelInsights .target-reference-title { font-size: var(--text-section-size); font-weight: var(--font-weight-bold); line-height: var(--text-section-line); color: var(--text-primary); text-align: left; }
-        #dashboardPanelInsights #kpiTargetProvenance { font-size: var(--text-caption-size); line-height: var(--text-caption-line); color: var(--text-muted); text-align: left; }
-        #dashboardPanelInsights #kpiTargetDetails { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; margin-left: 38px; }
-        #dashboardPanelInsights #kpiTargetDetails > li { min-width: 0; padding: 8px; border: 1px solid var(--card-border); font-size: var(--text-caption-size); line-height: var(--text-caption-line); color: var(--text-primary); text-align: left; }
-        /* I08: Target Reference icon-container backgrounds (soft navy on navy) */
-        #dashboardPanelInsights .target-reference-icon { display: inline-flex; width: 24px; height: 24px; flex: 0 0 24px; align-items: center; justify-content: center; border-radius: 7px; background: var(--bg-icon-dashboard); color: var(--fg-icon-dashboard); font-size: var(--icon-glyph-size); align-self: start; }
+        #dashboardPanelInsights .target-reference-card-heading { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: center; }
+        #dashboardPanelInsights .target-reference-card-title { font-size: var(--text-component-size); font-weight: var(--font-weight-semibold); line-height: var(--text-component-line); }
+        #dashboardPanelInsights .target-reference-card-body { margin-left: 36px; }
+        #dashboardPanelInsights .target-reference-card-value { font-size: var(--text-body-size); line-height: var(--text-body-line); }
+        #dashboardPanelInsights .target-reference-card-meta { font-size: var(--text-caption-size); line-height: var(--text-caption-line); }
+        #dashboardPanelInsights .target-reference-icon { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; border-radius: 8px; background: var(--bg-icon-dashboard); color: var(--fg-icon-dashboard); }
         #dashboardPanelInsights .insights-status-badge { display: inline-flex; min-height: 20px; flex: 0 0 auto; align-items: center; justify-content: center; border-radius: 9999px; padding: 0 8px; font-size: var(--type-chart-label-size); font-weight: var(--font-weight-bold); line-height: var(--type-chart-label-line); vertical-align: middle; }
         #transactions.active { display: grid; min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: 44px minmax(0, 1fr); gap: 10px; }
         #transactionsTabList { margin: 0; }
@@ -2212,6 +2054,8 @@
       #dashboardPanelInsights #riskCount { margin: 0; }
       #dashboardPanelInsights #intelligenceDirectionContext:empty { display: none; }
       #dashboardPanelInsights #businessMaturityCard .business-maturity-summary { margin-top: 4px; }
+      #dashboardPanelInsights .business-maturity-scale { margin-top: 10px; }
+      #dashboardPanelInsights .business-maturity-node { margin-bottom: 5px; }
       #dashboardPanelInsights #recommendationContainer { flex: none; align-content: start; gap: 8px; overflow: visible; }
       #dashboardPanelInsights .recommendation-item { padding: 2px 0; gap: 10px; }
       #dashboardPanelInsights .recommendation-copy { margin-top: 3px; }
@@ -2228,8 +2072,6 @@
         #dashboardPanelInsights #plansColumn #kpiTargetReference { margin-top: var(--plans-card-gap, 8px); }
         #contentViewport:has(#dashboardPanelInsights:not([hidden])) { overflow-y: auto; }
         #dashboard.active:has(#dashboardPanelInsights:not([hidden])) { flex: none; }
-      #contentViewport:has(#dashboardPanelPerformance:not([hidden])) { overflow-y: auto; }
-      #dashboard.active:has(#dashboardPanelPerformance:not([hidden])) { flex: none; }
       }
       @media (max-width: 1023px) {
         #dashboardPanelInsights:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
@@ -2659,9 +2501,7 @@
         #dashboardPanelOverview #overviewContextRow { grid-row: 3 !important; }
         #dashboardPanelOverview #executiveSummarySection { grid-row: 4 !important; }
       }
-      #dashboardPanelOverview .overview-kpi-value,
-        #dashboardPanelOverview .hf-kpi-card .overview-kpi-value,
-        #productsPanelProfitability .overview-kpi-value { font-size: 24px !important; font-weight: 700 !important; line-height: 30px !important; letter-spacing: -0.03em !important; white-space: normal !important; overflow: visible !important; text-overflow: unset !important; text-wrap: nowrap !important; }
+      #dashboardPanelOverview .hf-kpi-card .overview-kpi-value { font-size: var(--text-kpi-size) !important; font-weight: var(--font-weight-bold) !important; line-height: var(--text-kpi-line) !important; letter-spacing: -0.03em !important; white-space: normal !important; overflow: visible !important; text-overflow: unset !important; text-wrap: nowrap !important; }
       .hf-top-products-table thead th { font-size: 11px !important; font-weight: var(--font-weight-semibold) !important; line-height: var(--text-caption-line) !important; letter-spacing: 0 !important; text-transform: none !important; }
       .hf-top-products-table tbody th, .hf-top-products-table tbody td { font-size: 12px !important; font-weight: var(--font-weight-normal) !important; line-height: var(--text-label-line) !important; }
       .hf-top-products-table tbody th { font-weight: var(--font-weight-semibold) !important; }
@@ -2669,9 +2509,7 @@
       .ui-custom-select-trigger, .ui-custom-select-option { font-family: var(--font-sans) !important; font-size: 16px !important; font-weight: var(--font-weight-medium) !important; line-height: var(--text-label-line) !important; }
       /* Dashboard-only filter typography; Transaction/Products controls keep the global 16px. */
       #dashboardPanelOverview #dateFilterControls .ui-custom-select-trigger,
-      #dashboardPanelPerformance .ui-custom-select-trigger { font-size: 12px !important; min-height: 32px !important; height: 32px !important; font-weight: 500 !important; line-height: var(--text-label-line) !important; }
-      #dashboardPanelOverview .ui-custom-select-option,
-      #dashboardPanelPerformance .ui-custom-select-option { font-size: 12px !important; min-height: 32px !important; height: 32px !important; font-weight: 500 !important; }
+      #dashboardPanelPerformance .ui-custom-select-trigger { font-size: 12px !important; font-weight: var(--font-weight-medium) !important; line-height: var(--text-label-line) !important; }
       #transactionsTableScroll th { font-size: 16px !important; font-weight: var(--font-weight-bold) !important; line-height: var(--text-label-line) !important; }
       #transactionsTableScroll td { font-size: var(--text-body-size) !important; font-weight: var(--font-weight-normal) !important; line-height: var(--text-body-line) !important; }
       .ui-custom-select-option { display: flex !important; height: 40px !important; min-height: 40px !important; align-items: center !important; padding: 0 12px !important; }
@@ -2719,6 +2557,7 @@
         #dashboardPanelOverview #dateFilterControls > .ui-custom-select { width: clamp(108px, 30vw, 148px) !important; min-width: 108px !important; max-width: 148px !important; }
         #dashboardPanelOverview #dateFilterControls .ui-custom-select-trigger { min-height: 40px !important; font-size: 12px !important; font-weight: var(--font-weight-medium) !important; line-height: var(--text-label-line) !important; }
         #dashboardPanelOverview .hf-kpi-card .hf-section-label { font-size: var(--text-component-size) !important; line-height: var(--text-component-line) !important; }
+        #dashboardPanelOverview .hf-kpi-card .overview-kpi-value { font-size: var(--text-display-size) !important; line-height: var(--text-display-line) !important; white-space: normal !important; text-wrap: wrap !important; overflow-wrap: anywhere; }
         #dashboardPanelOverview #revenueChartSection .hf-analytics-card-header { flex-direction: column !important; align-items: stretch !important; }
         #dashboardPanelOverview #revenueChartSection #dateFilterControls { flex: 0 0 auto !important; width: 100% !important; }
         #dashboardPanelOverview #revenueChartSection #dateFilterControls > .ui-custom-select { width: 100% !important; max-width: none !important; }
@@ -2880,6 +2719,7 @@
       #productsPanelProfitability .hf-kpi-card > span:first-child { display: contents; }
       #productsPanelProfitability .hf-kpi-icon { display: flex; grid-column: 1; grid-row: 1 / span 2; width: 32px; height: 32px; border-radius: 11px; font-size: var(--icon-glyph-size); }
       #productsPanelProfitability .hf-section-label { grid-column: 2; grid-row: 1; font-size: var(--text-label-size); font-weight: var(--font-weight-medium); line-height: var(--text-label-line); }
+      #productsPanelProfitability .overview-kpi-value { grid-column: 2; grid-row: 2; margin: 0; font-size: var(--text-kpi-size); font-weight: var(--font-weight-bold); line-height: var(--text-kpi-line); letter-spacing: -0.03em; overflow-wrap: anywhere; }
       #productsPanelProfitability .hf-kpi-comparison { grid-column: 1 / -1; grid-row: 3; margin: 0; padding-top: 4px; }
       @media (min-width: 1024px) {
         #productsPanelProfitability [aria-label="Product Profitability KPIs"] { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
@@ -2915,6 +2755,7 @@
       @media (max-width: 767px) {
         #productsPanelProfitability .hf-kpi-card { min-height: 160px; padding: 16px; grid-template-columns: 48px minmax(0, 1fr); grid-template-rows: auto auto auto; }
         #productsPanelProfitability .hf-kpi-icon { width: 48px; height: 48px; font-size: var(--icon-glyph-size); }
+        #productsPanelProfitability .overview-kpi-value { font-size: var(--text-display-size); line-height: var(--text-display-line); }
         #productsPanelProfitability .hf-kpi-comparison { font-size: var(--text-body-size); line-height: var(--text-body-line); }
       }
       #transactionEntryOverlay#transactionEntryOverlay :is(input, select, textarea):focus { outline: none !important; box-shadow: none !important; border-color: var(--card-border) !important; }
@@ -2942,28 +2783,14 @@
       }
       #appShell#appShell#appShell#appShell :is(input, select, textarea):focus-visible { background-color: var(--brand-soft); }
       #appShell#appShell#appShell#appShell [role="tab"]:focus-visible { outline: 2px solid var(--focus) !important; outline-offset: -3px !important; }
-      /* Stack below the width where the span-12 secondary grid can still hold two 312px tracks. */
+      /* 560px chart + card padding; Business Mix needs two 312px tracks. */
       #dashboardPanelPerformance { container: performance-layout / inline-size; }
       @media (min-width: 1024px) {
-      @container performance-layout (max-width: 1100px) {
+      @container performance-layout (max-width: 1256px) {
         #dashboardPanelPerformance #productProfitabilitySection,
         #dashboardPanelPerformance #performanceSecondaryGrid { grid-column: 1 / -1; }
         #dashboardPanelPerformance #productProfitabilityWrapper { height: 300px; min-height: 300px; }
         #dashboardPanelPerformance #performanceSecondaryGrid { contain: none; height: auto; grid-template-columns: repeat(auto-fit, minmax(min(100%, 312px), 1fr)); }
-        #dashboardPanelPerformance #performanceDecisionRow { grid-template-columns: minmax(0, 1fr); }
-      }
-      /*
-       * Side-by-side three-card row: use only the viewport space that is
-       * genuinely spare below the panel, keeping 12px bottom padding and
-       * never creating scroll. 775px = measured panel bottom (1111px at the
-       * 348px floor) + 12px padding - 348px floor. Capped at +18px so the
-       * cards do not over-stretch on very tall viewports.
-       */
-      @container performance-layout (min-width: 1101px) {
-        #dashboardPanelPerformance #categoryPerformanceSection,
-        #dashboardPanelPerformance #hotColdChartSection {
-          min-height: clamp(348px, calc(100dvh - 482px), 366px) !important;
-        }
       }
       }
       /* Keep every transaction control reachable without page-wide clipping. */
@@ -3027,6 +2854,9 @@
       #dashboardPanelOverview .hf-kpi-card .hf-kpi-comparison,
       #productsPanelProfitability .hf-kpi-card .hf-kpi-comparison { font-size: var(--text-caption-size) !important; line-height: var(--text-caption-line) !important; }
       #dashboardPanelOverview .hf-kpi-card .overview-kpi-value,
+      #productsPanelProfitability .hf-kpi-card .overview-kpi-value { display: block; margin-top: 2px; line-height: var(--text-kpi-line) !important; }
+      b, strong { font-weight: var(--font-weight-bold); }
+      .font-extrabold { font-weight: var(--font-weight-bold) !important; }
       body .text-\[10px\], body [class*="text-[10px]"] { font-size: var(--type-chart-label-size) !important; line-height: var(--type-chart-label-line) !important; }
       body .text-xl, body .text-lg.font-bold { font-size: var(--text-title-size) !important; line-height: var(--text-title-line) !important; font-weight: var(--font-weight-bold) !important; letter-spacing: 0 !important; }
       .text-lg { font-size: var(--text-section-size) !important; line-height: var(--text-section-line) !important; font-weight: var(--font-weight-semibold) !important; }
@@ -3056,8 +2886,6 @@
         --palette-accent: var(--color-brand-accent);
         --palette-accent-strong: var(--color-brand-accent-text);
         --palette-accent-soft: var(--color-nav-active-bg);
-
-
         --canvas: var(--color-bg-app);
         --sidebar: var(--color-nav-bg);
         --sidebar-hover: var(--color-nav-hover-bg);
@@ -3232,9 +3060,6 @@
       .ui-theme-secondary { color: var(--text-secondary) !important; }
       .ui-theme-muted { color: var(--text-muted) !important; }
 
-        #dashboardPanelOverview .overview-kpi-value,
-        #dashboardPanelOverview .hf-kpi-card .overview-kpi-value,
-        #productsPanelProfitability .overview-kpi-value { font-size: 24px !important; font-weight: 700 !important; line-height: 30px !important; letter-spacing: -0.03em !important; white-space: normal !important; overflow: visible !important; text-overflow: unset !important; text-wrap: nowrap !important; }
 </style>
   </head>
 
@@ -3590,7 +3415,7 @@
       </section>
 
       <section id="hotColdChartSection" class="analytics-surface min-w-0 rounded-xl border p-3" role="region" aria-labelledby="hotColdChartTitle">
-        <div class="nm-serving-heading-row mb-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
           <h2 id="hotColdChartTitle" class="text-sm font-bold"><span class="serving-title-full">Serving Type Performance</span><span class="serving-title-short">Serving Performance</span></h2>
           <button type="button" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold ui-theme-secondary" onclick="applyTransactionDrilldown('sales', '', 'Product distribution transactions')">View transactions</button>
         </div>
@@ -3661,6 +3486,7 @@
         </div>
 
         <div id="diagnosisContainer" class="space-y-2 flex-1"></div>
+        <div id="intelligenceMetricContext" class="mt-2 grid grid-cols-2 gap-2"></div>
 
       </section>
 
