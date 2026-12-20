@@ -30,6 +30,10 @@
     {
       transactionsLifecycleState = { active: true, all: true, voided: true }[value] ? value : "active";
       initializeStableDashboardElements().transactionsIsActive.value = transactionsLifecycleState;
+      if (typeof synchronizeCustomSelect === "function")
+      {
+        synchronizeCustomSelect("transactionsIsActive", false);
+      }
       transactionsPages[activeTransactionsTab] = 1;
       requestTransactionsPage();
     }
@@ -40,6 +44,10 @@
       transactionsPageSize = TRANSACTIONS_ALLOWED_PAGE_SIZES[pageSize] ? pageSize : TRANSACTIONS_DEFAULT_PAGE_SIZE;
       var elements = initializeStableDashboardElements();
       elements.transactionsPageSizeFooter.value = String(transactionsPageSize);
+      if (typeof synchronizeCustomSelect === "function")
+      {
+        synchronizeCustomSelect("transactionsPageSizeFooter", false);
+      }
       elements.transactionsTableCard.classList.toggle("is-scrollable", transactionsPageSize > 15);
       transactionsPages = { recent: 1, sales: 1, expenses: 1, purchases: 1 };
       transactionsResultCache = {};
@@ -82,6 +90,35 @@
       requestTransactionsPage();
     }
 
+
+    function resetTransactionsFilters()
+    {
+      window.clearTimeout(transactionsSearchTimer);
+      transactionsSearchQuery = "";
+      transactionsLifecycleState = "active";
+      activeTransactionDrilldown = null;
+      transactionsPages = { recent: 1, sales: 1, expenses: 1, purchases: 1 };
+      transactionsResultCache = {};
+      transactionsResultCacheOrder = [];
+      transactionsPendingKey = "";
+      var elements = initializeStableDashboardElements();
+      elements.transactionsSearch.value = "";
+      elements.clearTransactionsSearch.disabled = true;
+      elements.transactionsIsActive.value = "active";
+      if (typeof synchronizeCustomSelect === "function")
+      {
+        synchronizeCustomSelect("transactionsIsActive", false);
+        synchronizeCustomSelect("transactionsPageSizeFooter", false);
+      }
+      if (typeof setActiveTransactionsTab === "function")
+      {
+        setActiveTransactionsTab(activeTransactionsTab);
+      }
+      else
+      {
+        requestTransactionsPage();
+      }
+    }
 
     function transactionsCacheKey(tabName, pageNumber)
     {

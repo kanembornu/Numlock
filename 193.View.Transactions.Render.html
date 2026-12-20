@@ -49,21 +49,26 @@
               // actions; the detail controller routes them to U6 only.
               var salesV2Row = r.transactionType === "Sales" && (r.salesCohort === "V2_COMMITTED");
               var amount = receipt ? Number(r.acquisitionValue) : r.revenue || r.expense || 0;
-              var status = purchase ? (r.isActive === false ? (r.canVoid === false && r.canEdit === false ? "Corrected" : "Voided") : (r.allocationStatus === 'SINGLE_COMPONENT_EVIDENCED' ? "Resolved" : "Evidence pending")) : receipt ? "Receipt captured" : r.isActive === false ? "Voided" : "Active";
-              var statusBadgeClass = purchase ? (r.isActive === false ? (r.canVoid === false && r.canEdit === false ? "corrected" : "voided") : (r.allocationStatus === 'SINGLE_COMPONENT_EVIDENCED' ? "resolved" : "pending")) : r.isActive === false ? "voided" : "active";
-              var canMutate = purchase ? (r.canVoid || r.canCorrect) : (!receipt && (r.source === "APP_ENTRY" || salesV2Row) && r.isActive !== false);
-              var actions = '<button type="button" class="transactions-row-action transactions-row-action--view" onclick="runTransactionRowAction(\'detail\',\'' + escapeUiHtml(r.id) + '\',event.currentTarget)"><i class="fas fa-eye" aria-hidden="true"></i><span>View</span></button>';
+              var rowVoided = r.isActive === false;
+              // Purchase rows expose only the canonical Active/Void lifecycle; derived
+              // evidence/correction labels remain out of the row status vocabulary.
+              var status = purchase ? (rowVoided ? "Void" : "Active") : receipt ? "Receipt captured" : rowVoided ? "Voided" : "Active";
+              var statusBadgeClass = purchase ? (rowVoided ? "voided" : "active") : rowVoided ? "voided" : "active";
+              var canMutate = !receipt && (r.transactionType === "Sales" || r.transactionType === "Expense") && (r.source === "APP_ENTRY" || salesV2Row) && !rowVoided;
+              var actions = '<button type="button" class="transactions-row-action transactions-row-action--view" aria-label="View transaction" title="View transaction" onclick="runTransactionRowAction(\'detail\',\'' + escapeUiHtml(r.id) + '\',event.currentTarget)"><i class="fas fa-eye" aria-hidden="true"></i><span>View</span></button>';
               if (purchase) {
-                if (r.canResolveEvidence) actions += '<button type="button" class="transactions-row-action transactions-row-action--resolve" onclick="runTransactionRowAction(\'purchase-resolve\',\'' + escapeUiHtml(r.id) + '\',event.currentTarget)"><i class="fas fa-check-circle" aria-hidden="true"></i><span>Resolve</span></button>';
-                if (r.canVoid) actions += '<button type="button" class="transactions-row-action transactions-row-action--void" onclick="runTransactionRowAction(\'purchase-void\',\'' + escapeUiHtml(r.id) + '\',event.currentTarget)"><i class="fas fa-ban" aria-hidden="true"></i><span>Void</span></button>';
-                if (r.canCorrect) actions += '<button type="button" class="transactions-row-action transactions-row-action--correct" onclick="runTransactionRowAction(\'purchase-correct\',\'' + escapeUiHtml(r.id) + '\',event.currentTarget)"><i class="fas fa-pen" aria-hidden="true"></i><span>Correct</span></button>';
+                if (!rowVoided && r.canResolveEvidence) actions += '<button type="button" class="transactions-row-action transactions-row-action--resolve" aria-label="Resolve purchase evidence" title="Resolve purchase evidence" onclick="runTransactionRowAction(\'purchase-resolve\',\'' + escapeUiHtml(r.id) + '\',event.currentTarget)"><i class="fas fa-check-circle" aria-hidden="true"></i><span>Resolve</span></button>';
+                if (!rowVoided && r.canVoid) actions += '<button type="button" class="transactions-row-action transactions-row-action--void" aria-label="Void purchase" title="Void purchase" onclick="runTransactionRowAction(\'purchase-void\',\'' + escapeUiHtml(r.id) + '\',event.currentTarget)"><i class="fas fa-ban" aria-hidden="true"></i><span>Void</span></button>';
+                if (!rowVoided && r.canCorrect) actions += '<button type="button" class="transactions-row-action transactions-row-action--correct" aria-label="Correct purchase" title="Correct purchase" onclick="runTransactionRowAction(\'purchase-correct\',\'' + escapeUiHtml(r.id) + '\',event.currentTarget)"><i class="fas fa-pen" aria-hidden="true"></i><span>Correct</span></button>';
               } else if (canMutate) {
-                actions += '<button type="button" class="transactions-row-action transactions-row-action--correct" onclick="runTransactionRowAction(\'correct\',\'' + escapeUiHtml(r.id) + '\',event.currentTarget)"><i class="fas fa-pen" aria-hidden="true"></i><span>Correct</span></button><button type="button" class="transactions-row-action transactions-row-action--void" onclick="runTransactionRowAction(\'void\',\'' + escapeUiHtml(r.id) + '\',event.currentTarget)"><i class="fas fa-ban" aria-hidden="true"></i><span>Void</span></button>';
+                actions += '<button type="button" class="transactions-row-action transactions-row-action--correct" aria-label="Correct transaction" title="Correct transaction" onclick="runTransactionRowAction(\'correct\',\'' + escapeUiHtml(r.id) + '\',event.currentTarget)"><i class="fas fa-pen" aria-hidden="true"></i><span>Correct</span></button><button type="button" class="transactions-row-action transactions-row-action--void" aria-label="Void transaction" title="Void transaction" onclick="runTransactionRowAction(\'void\',\'' + escapeUiHtml(r.id) + '\',event.currentTarget)"><i class="fas fa-ban" aria-hidden="true"></i><span>Void</span></button>';
               }
+              var displayId = purchase ? String(r.id || "").toUpperCase().slice(0, 32) : String(r.id || "").toUpperCase();
+              var itemText = receipt ? (r.item || r.itemId || "-") : (r.product || r.purchaseCategory || "-");
               return `
-              <tr class="transactions-table-row border-b ${r.isActive === false ? "transaction-row-voided" : ""}">
-                  <td class="px-4 font-medium" title="${escapeUiHtml(r.id)}">${escapeUiHtml(r.id.toUpperCase())}</td>
-                  <td class="px-4 whitespace-nowrap">
+              <tr class="transactions-table-row border-b ${rowVoided ? "transaction-row-voided" : ""}">
+                  <td class="px-4 font-medium" title="${escapeUiHtml(r.id)}">${escapeUiHtml(displayId)}</td>
+                  <td class="px-4 whitespace-nowrap" title="${formatTransactionDate(r.date)}">
                     ${formatTransactionDate(r.date)}
                   </td>
 
@@ -75,9 +80,9 @@
                     </span>
                   </td>
 
-                  <td class="px-4">${receipt ? escapeUiHtml(r.item || r.itemId) : r.product || r.purchaseCategory || "-"}</td>
+                  <td class="px-4" title="${escapeUiHtml(itemText)}">${escapeUiHtml(itemText)}</td>
                   <td class="px-4 text-center whitespace-nowrap"> ${receipt ? escapeUiHtml(r.purchaseQuantity != null && r.purchaseQuantity !== "" ? r.purchaseQuantity + " " + (r.purchaseUOM || "") : "—") : r.qty || "-"} </td>
-                  <td class="whitespace-nowrap px-4 text-left font-semibold ${amount < 0 ? "text-red-600" : ""}"> Rp ${amount.toLocaleString("id-ID")}</td>
+                  <td class="whitespace-nowrap px-4 text-left font-semibold ${amount < 0 ? "text-red-600" : ""}" title="Rp ${amount.toLocaleString("id-ID")}"> Rp ${amount.toLocaleString("id-ID")}</td>
                   <td class="px-4 text-center whitespace-nowrap"><span class="transaction-status-badge transaction-status-badge--${statusBadgeClass}">${status}</span></td>
                   <td class="px-1 text-center"><span class="transactions-row-actions flex flex-nowrap gap-1 justify-center">${actions}</span></td>
                 </tr>`;

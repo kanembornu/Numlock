@@ -403,12 +403,12 @@
       #transactionsResultHeading { font-size: var(--text-body-size); font-weight: var(--font-weight-bold); line-height: var(--text-body-line); }
       #transactionsScopeText { margin-top: 3px; font-size: var(--text-caption-size); line-height: var(--text-caption-line); }
       #transactionsToolbar > .transactions-toolbar-controls { display: flex; width: 100%; min-width: 0; min-height: 44px; align-items: center; gap: 10px; border-top: 1px solid var(--divider); padding-top: 10px; }
-      #transactionsTableScroll { width: 100%; overflow-x: auto; overflow-y: visible; }
-      #transactionsTableScroll table { width: 100%; table-layout: fixed; }
+      #transactionsTableScroll { width: 100%; overflow-x: hidden; overflow-y: visible; min-width: 0 !important; }
+      #transactionsTableScroll table { width: 100%; max-width: 100%; table-layout: fixed; }
       #transactionsTableScroll thead { background: var(--surface-2); }
       #transactionsTableScroll th { height: 38px; padding: 0 12px; border-bottom: 1px solid var(--divider); color: var(--text-secondary); font-size: var(--text-body-size); font-weight: var(--font-weight-bold); line-height: var(--text-body-line); text-transform: none; letter-spacing: 0; }
       #transactionsTableScroll th + th { border-left: 1px solid var(--border-subtle); }
-      #transactionsTableScroll td { height: 40px; padding: 0 10px; font-size: var(--text-body-size); line-height: var(--text-body-line); vertical-align: middle; overflow: hidden; }
+      #transactionsTableScroll td { height: 40px; padding: 0 10px; font-size: var(--text-body-size); line-height: var(--text-body-line); vertical-align: middle; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
       #transactionsTableScroll th { text-align: center; }
       #transactionsTableScroll th:nth-child(1), #transactionsTableScroll td:nth-child(1) { width: 21%; }
       #transactionsTableScroll th:nth-child(2), #transactionsTableScroll td:nth-child(2) { width: 8%; text-align: center; }
@@ -420,57 +420,51 @@
       #transactionsTableScroll th:nth-child(7), #transactionsTableScroll td:nth-child(7) { width: 9%; padding: 0 4px; text-align: center; }
       #transactionsTableScroll th:nth-child(8), #transactionsTableScroll td:nth-child(8) { width: 28.5%; padding: 0 10px; }
       #transactionsTableCard { overflow: hidden; }
-      /* Purchase content-driven table geometry — bounded horizontal overflow for ID and Actions columns. */
-      #transactionsTableCard.is-purchase-mode { overflow-x: auto; overflow-y: visible; }
-      #transactionsTableCard.is-purchase-mode #transactionsTableScroll table { table-layout: auto; min-width: 1446px; }
+      /* Purchase mode uses the shared fixed 8-column table: no horizontal overflow. */
+      #transactionsTableCard.is-purchase-mode { overflow: hidden; }
+      #transactionsTableCard.is-purchase-mode #transactionsTableScroll table { table-layout: fixed; min-width: 0; }
       #transactionsTableCard.is-purchase-mode #transactionsTableScroll th:nth-child(1),
-      #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(1) { width: auto; min-width: 360px; }
+      #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(1) { width: 23.5%; font-size: var(--text-caption-size) !important; }
+      #transactionsTableCard.is-purchase-mode #transactionsTableScroll th:nth-child(2),
+      #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(2) { width: 8%; }
+      #transactionsTableCard.is-purchase-mode #transactionsTableScroll th:nth-child(3),
+      #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(3) { width: 6.5%; }
+      #transactionsTableCard.is-purchase-mode #transactionsTableScroll th:nth-child(4),
+      #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(4) { width: 10%; }
+      #transactionsTableCard.is-purchase-mode #transactionsTableScroll th:nth-child(5),
+      #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(5) { width: 6.5%; }
+      #transactionsTableCard.is-purchase-mode #transactionsTableScroll th:nth-child(6),
+      #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(6) { width: 7%; }
+      #transactionsTableCard.is-purchase-mode #transactionsTableScroll th:nth-child(7),
+      #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(7) { width: 7%; }
       #transactionsTableCard.is-purchase-mode #transactionsTableScroll th:nth-child(8),
-      #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(8) { width: auto; min-width: 372px; padding: 0 10px; }
-
-      /* U7: responsive purchase table — stacked at ≤1023px, 2-column at 1024–1439px */
-      @media (max-width: 1023px) {
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll table { min-width: 0; }
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll th,
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll td { min-width: 0; max-width: 100%; font-size: var(--text-caption-size); }
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll th:nth-child(1),
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(1) { min-width: 140px; }
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll th:nth-child(2),
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(2) { min-width: 56px; }
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll th:nth-child(3),
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(3) { min-width: 72px; }
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll th:nth-child(4),
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(4) { min-width: 120px; }
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll th:nth-child(5),
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(5) { min-width: 40px; }
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll th:nth-child(6),
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(6) { min-width: 72px; }
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll th:nth-child(7),
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(7) { min-width: 48px; }
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll th:nth-child(8),
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(8) { min-width: 100px; }
+      #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(8) { width: 31.5%; }
+      /* Compact icon actions on narrower cards: text stays in the DOM/accessibility tree. */
+      @media (max-width: 1279px) {
+        #transactionsTableScroll .transactions-row-actions { gap: 4px; min-height: 40px; }
+        #transactionsTableScroll .transactions-row-action { width: 30px; padding: 0; gap: 0; }
+        #transactionsTableScroll .transactions-row-action span { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+        #transactionsTableScroll .transactions-row-action i { font-size: 13px; }
+        #transactionsTableScroll th:nth-child(8), #transactionsTableScroll td:nth-child(8) { padding: 0 6px; }
       }
-
-      @media (min-width: 1024px) and (max-width: 1439px) {
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll table { min-width: 0; table-layout: auto; }
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll th,
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll td { min-width: 0; max-width: 20%; font-size: var(--text-label-size); }
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll th:nth-child(1),
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(1) { min-width: 140px; }
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll th:nth-child(2),
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(2) { min-width: 56px; }
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll th:nth-child(3),
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(3) { min-width: 80px; }
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll th:nth-child(4),
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(4) { min-width: 130px; }
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll th:nth-child(5),
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(5) { min-width: 44px; }
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll th:nth-child(6),
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(6) { min-width: 76px; }
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll th:nth-child(7),
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(7) { min-width: 52px; }
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll th:nth-child(8),
-        #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(8) { min-width: 110px; }
+      @media (max-width: 767px) {
+        #transactionsTableScroll th,
+        #transactionsTableScroll td { padding-left: 1px !important; padding-right: 1px !important; font-size: 9px !important; }
+        #transactionsTableScroll th { font-size: 8px !important; line-height: 11px !important; }
+        #transactionsTableScroll th:nth-child(1), #transactionsTableScroll td:nth-child(1) { width: 16% !important; font-size: 9px !important; }
+        #transactionsTableScroll th:nth-child(2), #transactionsTableScroll td:nth-child(2) { width: 12% !important; font-size: 8px !important; }
+        #transactionsTableScroll th:nth-child(3), #transactionsTableScroll td:nth-child(3) { width: 11% !important; }
+        #transactionsTableScroll th:nth-child(4), #transactionsTableScroll td:nth-child(4) { width: 16% !important; }
+        #transactionsTableScroll th:nth-child(5), #transactionsTableScroll td:nth-child(5) { width: 6% !important; padding-left: 1px !important; padding-right: 1px !important; }
+        #transactionsTableScroll th:nth-child(6), #transactionsTableScroll td:nth-child(6) { width: 11% !important; font-size: 8px !important; }
+        #transactionsTableScroll th:nth-child(7), #transactionsTableScroll td:nth-child(7) { width: 8% !important; padding-left: 1px !important; padding-right: 1px !important; }
+        #transactionsTableScroll th:nth-child(8), #transactionsTableScroll td:nth-child(8) { width: 20% !important; padding: 0 !important; }
+        #transactionsTableCard.is-purchase-mode #transactionsTableScroll td:nth-child(1) { font-size: 9px !important; }
+        #transactionsTableScroll .transactions-row-actions { gap: 2px; min-height: 40px; }
+        #transactionsTableScroll .transactions-row-action { width: 16px; min-width: 16px; height: 28px; padding: 0; gap: 0; border-radius: 6px; }
+        #transactionsTableScroll .transactions-row-action i { font-size: 11px; }
+        #transactionsTableScroll .transaction-type { min-height: 18px; padding: 0 2px; font-size: 8px !important; line-height: 1.2; }
+        #transactionsTableScroll .transaction-status-badge { min-height: 18px; padding: 0 2px; font-size: 8px !important; line-height: 1.2; }
       }
       .transactions-row-actions { display: flex; flex-wrap: nowrap; min-height: 40px; align-items: center; justify-content: center; gap: 6px; }
       .transactions-row-action { position: relative; isolation: isolate; display: inline-flex; height: 32px; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 8px; padding: 0 10px; background: transparent; font-size: var(--text-body-size); font-weight: var(--font-weight-medium); line-height: var(--text-body-line); white-space: nowrap; }
@@ -2510,6 +2504,21 @@
       /* Dashboard-only filter typography; Transaction/Products controls keep the global 16px. */
       #dashboardPanelOverview #dateFilterControls .ui-custom-select-trigger,
       #dashboardPanelPerformance .ui-custom-select-trigger { font-size: 12px !important; font-weight: var(--font-weight-medium) !important; line-height: var(--text-label-line) !important; }
+      .ui-custom-select:has(> #transactionsIsActive) > .ui-custom-select-trigger,
+      .ui-custom-select:has(> #transactionsPageSizeFooter) > .ui-custom-select-trigger,
+      .ui-custom-select:has(> #cogsRecipeKind) > .ui-custom-select-trigger,
+      .ui-custom-select:has(> #cogsRecipeProduct) > .ui-custom-select-trigger,
+      .ui-custom-select:has(> #cogsRecipeVariant) > .ui-custom-select-trigger { height: 30px !important; min-height: 30px !important; border-radius: 9px !important; font-size: 12px !important; font-weight: var(--font-weight-medium) !important; line-height: var(--text-label-line) !important; }
+      #transactions .transaction-lifecycle-filter .ui-custom-select { width: 118px; min-width: 118px; }
+      #transactionsPagination .ui-custom-select { width: 86px; min-width: 86px; }
+      .cogs-recipe-controls .ui-custom-select { width: 100%; min-width: 0; }
+      @media (max-width: 767px) {
+        .ui-custom-select:has(> #transactionsIsActive) > .ui-custom-select-trigger,
+        .ui-custom-select:has(> #transactionsPageSizeFooter) > .ui-custom-select-trigger,
+        .ui-custom-select:has(> #cogsRecipeKind) > .ui-custom-select-trigger,
+        .ui-custom-select:has(> #cogsRecipeProduct) > .ui-custom-select-trigger,
+        .ui-custom-select:has(> #cogsRecipeVariant) > .ui-custom-select-trigger { height: 48px !important; min-height: 48px !important; font-size: var(--text-component-size) !important; line-height: var(--text-component-line) !important; }
+      }
       #transactionsTableScroll th { font-size: 16px !important; font-weight: var(--font-weight-bold) !important; line-height: var(--text-label-line) !important; }
       #transactionsTableScroll td { font-size: var(--text-body-size) !important; font-weight: var(--font-weight-normal) !important; line-height: var(--text-body-line) !important; }
       .ui-custom-select-option { display: flex !important; height: 40px !important; min-height: 40px !important; align-items: center !important; padding: 0 12px !important; }
@@ -2727,7 +2736,7 @@
       }
       /* Desktop reference parity; keep Dashboard and narrow-screen contracts unchanged. */
       @media (min-width: 1024px) {
-        #transactionsTabList, #productsTabList { height: 46px !important; min-height: 46px !important; flex-shrink: 0; overflow-x: auto !important; }
+        #productsTabList { height: 46px !important; min-height: 46px !important; flex-shrink: 0; overflow-x: auto !important; }
         #transactionsControls #transactionsTabList [role="tab"], #productsTabList [role="tab"] { height: 45px !important; font-size: var(--text-body-size) !important; padding: 0 18px !important; line-height: var(--text-body-line) !important; }
         #appShell#appShell#appShell#appShell :is(#transactionsTabList, #productsTabList) [role="tab"]:focus-visible { outline: 2px solid var(--focus) !important; outline-offset: -3px !important; }
         #productsPanelProfitability .hf-kpi-card { display: flex; flex-direction: column; padding: 8px 20px; }
@@ -2774,7 +2783,8 @@
         #productsPanelProfitability .hf-kpi-comparison { margin-top: 8px; padding-top: 0; }
       }
       @media (max-width: 767px) {
-        #transactionsTabList, #productsTabList { height: 54px !important; min-height: 54px !important; overflow-x: auto !important; flex-shrink: 0 !important; }
+        #transactionsTabList { height: 54px !important; min-height: 54px !important; overflow: hidden !important; flex-shrink: 0 !important; }
+      #productsTabList { height: 54px !important; min-height: 54px !important; overflow-x: auto !important; flex-shrink: 0 !important; }
         #transactionsControls { flex-wrap: wrap; }
         #transactions #transactionsIsActive, #transactions #transactionsPageSizeFooter, .cogs-recipe-controls select, #productsPpCategoryFilter, #productsPpTypeFilter, #productsPpPageSize { height: 48px !important; min-height: 48px !important; font-size: var(--text-component-size); line-height: var(--text-component-line); }
         #transactionsTabList [role="tab"], #productsTabList [role="tab"] { height: 52px !important; padding: 0 10px !important; font-size: var(--text-component-size) !important; line-height: var(--text-component-line) !important; }
@@ -3967,7 +3977,7 @@
 
             <div id="transactionsTableCard" class="hf-secondary-surface">
             <div id="transactionsTableScroll" class="max-w-full overflow-x-auto">
-              <table class="w-full min-w-[1100px]">
+              <table class="w-full">
                 <caption class="sr-only">Visible bounded transactions for the selected Transactions tab</caption>
                 <thead class="border-b">
                   <tr>
@@ -5074,6 +5084,13 @@
           synchronizeCustomSelect(operationalOrderTypeSelect.id, false);
         });
       }
+      // Transaction filter enhancements
+      if (elements.transactionsIsActive) enhanceCustomSelect(elements.transactionsIsActive, "Transactions Is Active");
+      if (elements.transactionsPageSizeFooter) enhanceCustomSelect(elements.transactionsPageSizeFooter, "Transactions Page Size Footer");
+      // COGS recipe enhancements
+      if (elements.cogsRecipeKind) enhanceCustomSelect(elements.cogsRecipeKind, "COGS Kind");
+      if (elements.cogsRecipeProduct) enhanceCustomSelect(elements.cogsRecipeProduct, "COGS Product");
+      if (elements.cogsRecipeVariant) enhanceCustomSelect(elements.cogsRecipeVariant, "COGS Variant");
       document.addEventListener("click", function(event)
       {
         Object.keys(customSelectRegistry).forEach(function(id)
@@ -6302,6 +6319,7 @@
             var option = document.createElement("option"); option.value = kind; option.innerText = kind;
             elements.cogsRecipeKind.appendChild(option);
           });
+          if (typeof synchronizeCustomSelect === "function") synchronizeCustomSelect("cogsRecipeKind", true);
           elements.cogsRecipeEmpty.hidden = model.products.length !== 0;
           elements.cogsRecipeResult.hidden = model.products.length === 0;
           if (elements.cogsRecipeKind.options.length)
@@ -6358,6 +6376,7 @@
         elements.cogsRecipeProduct.appendChild(option);
       });
       if (elements.cogsRecipeProduct.options.length) elements.cogsRecipeProduct.selectedIndex = 0;
+      if (typeof synchronizeCustomSelect === "function") synchronizeCustomSelect("cogsRecipeProduct", true);
       renderCogsRecipeVariants();
     }
 
@@ -6374,6 +6393,7 @@
         elements.cogsRecipeVariant.appendChild(option);
       });
       if (elements.cogsRecipeVariant.options.length) elements.cogsRecipeVariant.selectedIndex = 0;
+      if (typeof synchronizeCustomSelect === "function") synchronizeCustomSelect("cogsRecipeVariant", true);
       // ZERO-VARIANT FAIL-CLOSED: clear all stale variant-dependent state immediately
       if (!elements.cogsRecipeVariant.options.length)
       {
