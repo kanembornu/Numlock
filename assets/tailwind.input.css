@@ -1090,6 +1090,35 @@
     line-height: 18px !important;
   }
 
+  /* Sales tab table column adjustments - widen Transaction ID and Item columns */
+  #transactionsTableScroll th:first-child,
+  #transactionsTableScroll td:first-child {
+    min-width: 160px;
+    width: auto;
+  }
+  #transactionsTableScroll th:nth-child(4),
+  #transactionsTableScroll td:nth-child(4) {
+    min-width: 180px;
+    width: auto;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Action column - show all buttons horizontally */
+  #transactionsTableScroll th:nth-child(8),
+  #transactionsTableScroll td:nth-child(8) {
+    min-width: 140px;
+    width: auto;
+  }
+  #transactionsTableScroll td:nth-child(8) .transactions-row-actions {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  #transactionsTableScroll td:nth-child(8) .transactions-row-action {
+    white-space: nowrap;
+  }
+
   .hf-top-products-table tbody th {
     font-weight: var(--font-weight-semibold) !important;
   }
